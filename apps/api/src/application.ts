@@ -19,6 +19,7 @@ import { Pricing } from './pricing.js';
 import { Offers } from './offers.js';
 import { Stock } from './stock.js';
 import { Catalog } from './catalog.js';
+import { cookie } from './session.js';
 import { Foundation } from './foundation.js';
 
 @Module({
@@ -102,6 +103,21 @@ export async function createApi(config?: PreviewConfig) {
       }
       next();
     });
+    if (config?.login) {
+      app.use(async (req: Request, res: Response, next: NextFunction) => {
+        if (req.method === 'POST' && ['/api/login/link', '/api/login/complete'].includes(req.path))
+          return next();
+        try {
+          await db.asMember(cookie(req), null, async () => undefined, false);
+        } catch (error) {
+          const status = error instanceof HttpException ? error.getStatus() : 503;
+          return res
+            .status(status)
+            .json({ message: status === 401 ? 'Sign in to continue.' : 'Workspace unavailable.' });
+        }
+        next();
+      });
+    }
     const standard = express.json({ limit: '64kb' });
     const comparison = express.json({ limit: '1mb' });
     app.use((req: Request, res: Response, next: NextFunction) => {

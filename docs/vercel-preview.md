@@ -1,11 +1,11 @@
 # Private Vercel preview
 
-See the [deployment record](../specs/020-vercel-preview/services.md)
+See the [deployment record](../specs/021-neon-login/delivery.md)
 for the current project status. This path gives an
 invited reviewer a workspace, a test storefront and an offline training
 register. Use fictional details throughout. Cart.com, Shopify and Lightspeed
 continue running the store. The preview cannot charge a card, post a real
-listing, send a message or book a shipment.
+listing, send customer messages or book a shipment. Sign-in emails are real.
 
 ## Rehearse without an account
 
@@ -73,8 +73,7 @@ Never point a deployment at the running demo or send its data directory.
 
 **Stop here for local preparation.** The remaining steps need an approved
 team, project, budget, region, test operators and permission to change
-hosted resources. Use a dedicated Vercel project with automatic Git deployments
-and production domain assignment disabled. Use one isolated database per exercise. No
+hosted resources. Use a dedicated Vercel project with protected Git settings and isolated test data. Use one isolated database per exercise. No
 other app, production branch or untrusted contribution should have access.
 
 ## Git and Vercel
@@ -84,8 +83,10 @@ on `main`. The Vercel project is
 [card-commerce-preview](https://vercel.com/poorlyordereds-projects/card-commerce-preview).
 The linked repository is public. Keep operator files and credentials outside it.
 The [root configuration](../vercel.json) enables automatic builds from
-`main` only. Keep automatic domain assignment off. Never promote a test
-build or add a public domain.
+`main` only. Enable automatic domain assignment for the approved
+[login address](https://card-commerce-preview.vercel.app/) after verifying
+the application access controls. Retain standard Vercel protection on
+generated deployment URLs. The stable URL uses Neon Auth and store membership.
 
 With Docker running and the Vercel CLI installed, run `pnpm services:dev`
 and then `node tests/services.mjs` in a second terminal. The launcher
@@ -208,46 +209,32 @@ the platform gate works.
 
 Push an approved revision to GitHub on `main`. Verify the Vercel
 Production deployment reports the same Git SHA, repository and branch.
-Check that the production domain serves no application. Use the generated
-deployment URL only. Never promote this build. In an unapproved
-browser with no cookies or bypass link, verify access is blocked on the
-root, `/api/health`, `/till`, `/till-worker.js`, shop paths and static assets.
-If a path is exposed, stop the exercise and restrict access before issuing
-any code. With Vercel access, health must show `ready` and `preview`.
-The workspace should require an access code.
+Check that the stable URL offers email sign-in. Signed-out API requests,
+including storefront and export data, must be denied. The two login
+endpoints accept same-origin POSTs only. Keep unrelated aliases blocked.
 
 ## Open the workspace
 
-Back in the original checkout, set `card_host` to the exact generated
-hostname **without** scheme, slash or port. Keep code files outside the
-upload tree. Use a new filename each time.
+Use the [test store](https://card-commerce-preview.vercel.app/). Request a
+link using your registered address. Open it within 15 minutes in the same
+browser. Signing out ends your store session. Sessions last up to 12 hours.
+Only the legacy protected Preview rehearsal uses the operator code flow.
 
-```sh
-umask 077
-entry="$(mktemp -d "$work/entry.XXXXXX")"
-node scripts/preview/operator.mjs owner "$card_id" "$card_project" "$card_host" "$entry/code" > "$entry/issue.sql"
-```
+Set `NEON_AUTH_BASE_URL`, `CARD_OWNER_EMAIL` and `CARD_OWNER_ID` in Production
+as sensitive server variables. Use the Neon Auth user UUID and normalized
+email. Never publish these values or put them in a browser bundle. The owner
+identity maps to the existing owner in the installation's retailer.
 
-Inspect the SQL for the correct target. It contains a digest, never the
-raw code. Apply it as the installer on the same direct connection.
+Neon Auth runs in the default database on the same branch. The restricted
+store role remains in `card_preview`. Disable password sign-in, localhost and
+magic-link signups. Allow only the stable HTTPS origin. Configure Resend
+SMTP in Neon with a domain-restricted sending key. The app exposes only
+the email-link flow. Never place the SMTP key in the app.
 
-```sh
-psql -X 'service=card_preview_install' -v ON_ERROR_STOP=1 -f "$entry/issue.sql"
-```
-
-Privately transfer the code from the owner-only file into **Access code**.
-It expires 15 minutes after issuance and works once on that deployment.
-Retire the file after use. If the SQL failed, discard the unusable code.
-Issuing another replaces any unredeemed owner code. It does not revoke an
-already issued session. Sign out to invalidate the current session.
-Sessions last up to 12 hours. Keep reviewer access time-limited on Vercel.
-
-Use **Team** for fictional staff invitations, role changes and revocation.
-A staff member needs access to the protected deployment too. Invitations
-last 24 hours. Staff return codes last 15 minutes. Return codes cannot
-grant owner access. For an owner session after sign-out, repeat the
-operator issuance on the current URL. Start with **Setup** to create a
-product, receive units and open a test storefront.
+For a staff invitation, pre-create the email in Neon Auth, then invite that
+address in the initial store with the required role. Share the stable URL
+privately. The invitation expires in 24 hours. Disable membership to end
+access. The application sends no automatic staff invitations.
 
 ## Hosted acceptance
 
@@ -255,7 +242,7 @@ Record the deployment ID, redacted settings, browser and device versions,
 time, results and exceptions. Keep codes, cookies, connection information
 and customer records out of evidence. The following checks remain open.
 
-- [ ] Verify signed-out denial on every surface, then authorized health and
+- [ ] Verify signed-out denial on data routes, then authorized health and
   private entry. Confirm the local sample session endpoint cannot issue a
   cookie. Test expired access, a separate retailer, a cashier, revocation,
   sign-out and access on an incorrect host.
@@ -279,8 +266,8 @@ and customer records out of evidence. The following checks remain open.
   [Function limits](https://vercel.com/docs/functions/limitations) still
   apply to buffered responses. The streamed export retains a complete
   snapshot in memory. Check duration and memory at the intended volume.
-- [ ] Verify no provider, real charge, seller listing, actual shipment or
-  outbound communication occurred.
+- [ ] Verify no real charge, seller listing, shipment or customer communication
+  occurred. Limit real messages to approved authentication emails.
 
 ## Failure and rollback
 
@@ -289,7 +276,7 @@ and customer records out of evidence. The following checks remain open.
 | Build refused | Check Node, Root Directory, workspace access, environment target and project variables. Never disable a guard to make the build pass. |
 | API returns 403 | Use the exact deployment URL and a same-origin browser action. Check platform access first. |
 | API returns 503 | Check role grants, installation and project IDs, schema revision, pooled hostname, TLS and connection pressure. No fallback to local data exists. |
-| Entry expired or already used | Issue a new code for that deployment. Confirm membership and operator identity privately. |
+| Link expired or already used | Request another email from the sign-in page. |
 | Sales locked after a sign-in redirect | Restore access in a separate tab on the original deployment with the same operator. In the register, select **Sync**. Check for unsent tickets before taking another payment. |
 | Register cannot reload offline | Keep the original tab open. Restore platform access and sync before closing the shift. Do not clear browser data or reissue stock. |
 
@@ -300,7 +287,7 @@ backup and owner export. If access may be compromised, restrict it first
 and keep devices and records intact for recovery.
 
 Return reviewers only to an approved, compatible private deployment, and
-issue new access for its exact URL. Retire the failed deployment's access.
+verify sign-in on its approved URL. Retire the failed deployment's access.
 Do not rely on an alias change to move cookies or IndexedDB. A code rollback
 does not rewind a database. If storage must be restored, use a separate
 isolated target and reconcile every event after the backup before reopening.

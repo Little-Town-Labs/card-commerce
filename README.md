@@ -1,14 +1,16 @@
 # Card Commerce
 
 Retail workspace, storefront and training register for a trading card store.
-Use fictional data and test transactions only.
+[Sign in to the private test store](https://card-commerce-preview.vercel.app/) with
+an approved email address. Open the emailed link in the same browser.
+Use fictional store data and test transactions only.
 
 - **Local demo** opens with sample staff and merchandise. Anyone with access
   can assume any sample role. Keep the demo on loopback. Do not use a tunnel or LAN.
 - **[Private Vercel preview](docs/vercel-preview.md)** uses a dedicated
   store, restricted access and a dedicated PostgreSQL database. Run
   `pnpm preview:verify` to rehearse it locally. See the
-  [deployment record](specs/020-vercel-preview/services.md) for hosted status.
+  [deployment record](specs/021-neon-login/delivery.md) for hosted status.
 
 The [GitHub repository](https://github.com/Little-Town-Labs/card-commerce)
 deploys changes to `main` through Vercel's Git integration. Production hosts

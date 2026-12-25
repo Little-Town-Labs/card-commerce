@@ -14,7 +14,10 @@ export default {
   poweredByHeader: false,
   devIndicators: false,
   experimental: { cpus: 2, agentUpgrade: false },
-  env: { NEXT_PUBLIC_CARD_MODE: hosted ? 'preview' : 'local' },
+  env: {
+    NEXT_PUBLIC_CARD_LOGIN: hosted && process.env.VERCEL_ENV === 'production' ? 'email' : 'demo',
+    NEXT_PUBLIC_CARD_MODE: hosted ? 'preview' : 'local',
+  },
   // Workspace symlinks resolve outside node_modules. Externalize this Node
   // entry explicitly so webpack never rewrites Nest's optional transports.
   webpack(config, { isServer }) {

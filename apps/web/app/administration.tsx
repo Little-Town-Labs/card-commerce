@@ -1,5 +1,6 @@
 'use client';
-import { privatePreview } from './mode';
+import { privatePreview, emailLogin } from './mode';
+import { EmailLogin } from './email-login';
 import { PreviewLogin } from './preview-login';
 import { TestTaxSettings } from './tender';
 import { useState } from 'react';
@@ -99,6 +100,7 @@ function Profiles({ onLogin }: { onLogin: () => Promise<void> }) {
   );
 }
 export function Login({ onLogin }: { onLogin: () => Promise<void> }) {
+  if (emailLogin) return <EmailLogin onLogin={onLogin} />;
   if (privatePreview) return <PreviewLogin onLogin={onLogin} />;
   return (
     <main className="login">
@@ -131,7 +133,7 @@ export function ProfilePicker() {
             <small>
               {data.retailer.name} · {data.member.role}
             </small>
-            <p>You'll need a new code to sign back in. Finish any open shift on this device first.</p>
+            <p>Finish any open shift on this device first.</p>
           </div>
         ) : (
           <Profiles
@@ -403,7 +405,13 @@ function EditMember({ person }: { person?: Member }) {
   return (
     <Dialog
       title={person ? 'Manage ' + person.name : 'Invite staff'}
-      subtitle={person ? person.email : 'Use a fictional address. This generates a one-time code.'}
+      subtitle={
+        person
+          ? person.email
+          : emailLogin
+            ? 'Add a pre-registered Neon Auth user. Share the store URL privately within 24 hours. No invitation email is sent.'
+            : 'Use a fictional address. This generates a one-time code.'
+      }
     >
       <Form
         stay
@@ -420,7 +428,8 @@ function EditMember({ person }: { person?: Member }) {
             return;
           }
           const result = await mutate<{ code: string }>('/invitations', Object.fromEntries(f));
-          modal(<Code code={result.code} />);
+          if (emailLogin) close();
+          else modal(<Code code={result.code} />);
         }}
       >
         {!person && (
@@ -455,7 +464,7 @@ function EditMember({ person }: { person?: Member }) {
           </button>
         )}
       </Form>
-      {person?.status === 'active' && !disable && (
+      {!emailLogin && person?.status === 'active' && !disable && (
         <Form
           label="Issue return code"
           cancel=""

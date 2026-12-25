@@ -70,18 +70,25 @@ test('reject direct or elevated URLs, ambiguous overrides and weaker transport w
     });
 });
 
-test('the Production target serves only main on its protected test deployment', () => {
+test('the Production target requires main, the exact login domain and Neon identity', () => {
   const env = fixture();
   const production = {
     ...env,
     VERCEL_ENV: 'production',
     VERCEL_TARGET_ENV: 'production',
-    VERCEL_PROJECT_PRODUCTION_URL: 'public.vercel.app',
+    VERCEL_PROJECT_PRODUCTION_URL: 'card-commerce-preview.vercel.app',
+    NEON_AUTH_BASE_URL: 'https://ep-example.neonauth.c-17.us-east-1.aws.neon.tech/neondb/auth',
+    CARD_OWNER_ID: env.CARD_PREVIEW_ID,
+    CARD_OWNER_EMAIL: 'owner@example.test',
     VERCEL_GIT_COMMIT_REF: 'main',
   };
-  assert.equal(previewConfig(production).host, env.VERCEL_URL);
+  assert.equal(previewConfig(production).host, production.VERCEL_PROJECT_PRODUCTION_URL);
   for (const changes of [
     { VERCEL_GIT_COMMIT_REF: 'other' },
+    { CARD_OWNER_ID: undefined },
+    { CARD_OWNER_EMAIL: undefined },
+    { NEON_AUTH_BASE_URL: 'https://other.example/neondb/auth' },
+    { VERCEL_PROJECT_PRODUCTION_URL: 'other.vercel.app' },
     { VERCEL_PROJECT_PRODUCTION_URL: undefined },
     { VERCEL_URL: production.VERCEL_PROJECT_PRODUCTION_URL },
     { CARD_REHEARSAL: 'standalone' },

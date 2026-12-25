@@ -11,7 +11,26 @@ function invalid(): never {
 }
 
 export function previewConfig(env: NodeJS.ProcessEnv) {
-  const host = env.VERCEL_URL;
+  const production = env.VERCEL_ENV === 'production';
+  const host = production ? env.VERCEL_PROJECT_PRODUCTION_URL : env.VERCEL_URL;
+  const login = production
+    ? {
+        base: env.NEON_AUTH_BASE_URL ?? '',
+        owner: env.CARD_OWNER_ID ?? '',
+        address: env.CARD_OWNER_EMAIL ?? '',
+        host: host ?? '',
+      }
+    : undefined;
+  if (
+    login &&
+    (host !== 'card-commerce-preview.vercel.app' ||
+      !/^https:\/\/[a-z0-9-]+\.neonauth\.(?:c-\d+\.)?[a-z0-9-]+\.aws\.neon\.tech\/neondb\/auth$/.test(
+        login.base,
+      ) ||
+      !/^[a-f0-9-]{36}$/.test(login.owner) ||
+      !/^[^@\s]+@[^@\s]+$/.test(login.address))
+  )
+    invalid();
   const project = env.VERCEL_PROJECT_ID;
   const installation = env.CARD_PREVIEW_ID;
   if (
@@ -25,7 +44,9 @@ export function previewConfig(env: NodeJS.ProcessEnv) {
     env.CARD_PREVIEW_PROTECTION !== 'vercel-authentication' ||
     !host ||
     !deploymentHost.test(host) ||
-    host === env.VERCEL_PROJECT_PRODUCTION_URL ||
+    !env.VERCEL_URL ||
+    !deploymentHost.test(env.VERCEL_URL) ||
+    env.VERCEL_URL === env.VERCEL_PROJECT_PRODUCTION_URL ||
     !project ||
     !projectId.test(project) ||
     !installation ||
@@ -63,7 +84,7 @@ export function previewConfig(env: NodeJS.ProcessEnv) {
     connectionTimeoutMillis: 5000,
     allowExitOnIdle: true,
   } satisfies PoolConfig;
-  return { host, project, installation, pool };
+  return { host, project, installation, pool, login };
 }
 
 export type PreviewConfig = ReturnType<typeof previewConfig>;

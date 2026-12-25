@@ -18,6 +18,7 @@ import {
 } from '@card/contracts';
 import { Db, audit, fail, one, rows, scope, token, type Context, type Tx } from './db.js';
 
+import { email as loginEmail, sendLink, verifyLink } from './neon-login.js';
 import { location, cookie } from './session.js';
 import { priceBook } from './pricing.js';
 import { saleData, taxRate } from './order-data.js';
@@ -52,6 +53,73 @@ async function end(ctx: Context) {
 @Controller()
 export class Foundation {
   constructor(private readonly db: Db) {}
+  @Post('login/link')
+  async link(@Body() body: unknown, @Res({ passthrough: true }) res: Response) {
+    const target = this.db.preview;
+    if (!target?.login) fail(404, 'Unavailable.');
+    const login = target.login;
+    const { email } = z.strictObject({ email: loginEmail }).parse(body);
+    const allowed =
+      email === login.address ||
+      (await this.db.transaction(async (tx) => {
+        await scope(tx, target.installation, false);
+        return (
+          (
+            await rows(
+              tx,
+              sql`SELECT 1 FROM members WHERE lower(email)=${email} AND NOT service_actor AND role<>'owner'
+        AND (status='active' OR (status='invited' AND invite_until>clock_timestamp()))`,
+            )
+          ).length === 1
+        );
+      }));
+    if (allowed) {
+      const value = await sendLink(login, email);
+      if (value)
+        res.cookie('__Host-card_challenge', value, {
+          encode: String,
+          httpOnly: true,
+          secure: true,
+          sameSite: 'lax',
+          path: '/',
+          maxAge: 900000,
+        });
+    }
+    return { ok: true };
+  }
+  @Post('login/complete')
+  async complete(@Body() body: unknown, @Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    const target = this.db.preview;
+    if (!target?.login) fail(404, 'Unavailable.');
+    const { verifier } = z.strictObject({ verifier: z.string().min(1).max(4096) }).parse(body);
+    const { owner, address } = await verifyLink(target.login, verifier, req.headers.cookie ?? '');
+    const raw = await this.db.transaction(async (tx) => {
+      await scope(tx, target.installation);
+      const member = await one<Member & { identityId: string }>(
+        tx,
+        sql`
+        SELECT id,identity_id AS "identityId",name,email,role,status FROM members
+        WHERE NOT service_actor AND
+        ((${owner} AND role='owner' AND status='active') OR
+         (NOT ${owner} AND role<>'owner' AND lower(email)=${address} AND
+         (status='active' OR (status='invited' AND invite_until>clock_timestamp()))))
+        FOR UPDATE`,
+        'Membership unavailable.',
+      );
+      if (member.status === 'invited')
+        await tx.execute(
+          sql`UPDATE members SET status='active',invite_hash=NULL,invite_until=NULL WHERE id=${member.id}`,
+        );
+      await audit(
+        { tx, member, identityId: member.identityId, retailerId: target.installation, token: '' },
+        'Signed in with Neon Auth',
+        member.name,
+      );
+      return issue(this.db, tx, member.identityId);
+    });
+    res.clearCookie('__Host-card_challenge', { secure: true, path: '/' });
+    return enter(res, raw);
+  }
   @Get('health') async health() {
     await this.db.check();
     return { status: 'ready', mode: this.db.preview ? 'preview' : 'synthetic' };
@@ -211,11 +279,12 @@ export class Foundation {
       await ctx.tx.execute(sql`INSERT INTO members(name,email,role,status,invite_hash,invite_until)
     VALUES(${name},${email},${role},'invited',${this.db.accessKey('staff', secret)},clock_timestamp()+interval '1 day')`);
       await audit(ctx, 'Invited ' + role, name);
-      return { code: ctx.retailerId + '.' + secret };
+      return this.db.preview?.login ? { ok: true } : { code: ctx.retailerId + '.' + secret };
     });
   }
   @Post('members/:id/reentry')
   reentry(@Req() req: Request, @Param('id') key: string, @Body() body: unknown) {
+    if (this.db.preview?.login) fail(404, 'Unavailable.');
     return this.db.asMember(cookie(req), 'team', async (ctx) => {
       z.strictObject({}).parse(body);
       const secret = token();
@@ -231,11 +300,12 @@ export class Foundation {
         this.db.preview ? 'Issued preview return code' : 'Issued local return code',
         target.name,
       );
-      return { code: ctx.retailerId + '.' + secret };
+      return this.db.preview?.login ? { ok: true } : { code: ctx.retailerId + '.' + secret };
     });
   }
   @Post('invitations/accept')
   async accept(@Body() body: unknown, @Res({ passthrough: true }) res: Response) {
+    if (this.db.preview?.login) fail(404, 'Unavailable.');
     const input = z
       .strictObject({ code: z.string().regex(/^(?:owner\.)?[0-9a-f-]{36}\.[0-9a-f]{64}$/) })
       .parse(body);

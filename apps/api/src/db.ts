@@ -72,8 +72,8 @@ export class Db implements OnModuleDestroy {
 
   constructor(config?: PreviewConfig) {
     if (config) {
-      const { host, project, installation } = config;
-      this.preview = { host, project, installation };
+      const { host, project, installation, login } = config;
+      this.preview = { host, project, installation, login };
     }
     this.pool = new pg.Pool(config?.pool ?? localPool());
     this.pool.on('error', () => console.error('Database connection interrupted.'));
