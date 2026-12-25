@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.0",
+  "extension": {
+    "id": "jev-review",
+    "name": "Jev lifecycle review",
+    "version": "1.0.2",
+    "description": "Approval-gated automatic lifecycle review checkpoints",
+    "author": "Little Town Labs",
+    "repository": "https://github.com/Little-Town-Labs/agent-evaluation",
+    "license": "MIT"
+  },
+  "requires": {
+    "speckit_version": ">=0.2.0"
+  },
+  "provides": {
+    "commands": [
+      {
+        "name": "speckit.jev-review.constitution",
+        "file": "commands/speckit.jev-review.constitution.md",
+        "description": "Approval-gated constitution review"
+      },
+      {
+        "name": "speckit.jev-review.specify",
+        "file": "commands/speckit.jev-review.specify.md",
+        "description": "Approval-gated specify review"
+      },
+      {
+        "name": "speckit.jev-review.clarify",
+        "file": "commands/speckit.jev-review.clarify.md",
+        "description": "Approval-gated clarify review"
+      },
+      {
+        "name": "speckit.jev-review.plan",
+        "file": "commands/speckit.jev-review.plan.md",
+        "description": "Approval-gated plan review"
+      },
+      {
+        "name": "speckit.jev-review.checklist",
+        "file": "commands/speckit.jev-review.checklist.md",
+        "description": "Approval-gated checklist review"
+      },
+      {
+        "name": "speckit.jev-review.tasks",
+        "file": "commands/speckit.jev-review.tasks.md",
+        "description": "Approval-gated tasks review"
+      },
+      {
+        "name": "speckit.jev-review.analyze",
+        "file": "commands/speckit.jev-review.analyze.md",
+        "description": "Approval-gated analyze review"
+      },
+      {
+        "name": "speckit.jev-review.implement",
+        "file": "commands/speckit.jev-review.implement.md",
+        "description": "Approval-gated implement review"
+      },
+      {
+        "name": "speckit.jev-review.converge",
+        "file": "commands/speckit.jev-review.converge.md",
+        "description": "Approval-gated converge review"
+      },
+      {
+        "name": "speckit.jev-review.lifecycle",
+        "file": "commands/speckit.jev-review.lifecycle.md",
+        "description": "Approval-gated lifecycle review routing"
+      }
+    ]
+  },
+  "hooks": {
+    "after_constitution": {
+      "command": "speckit.jev-review.constitution",
+      "optional": false,
+      "description": "Automatically run authorized constitution review"
+    },
+    "after_specify": {
+      "command": "speckit.jev-review.specify",
+      "optional": false,
+      "description": "Automatically run authorized specify review"
+    },
+    "after_clarify": {
+      "command": "speckit.jev-review.clarify",
+      "optional": false,
+      "description": "Automatically run authorized clarify review"
+    },
+    "after_plan": {
+      "command": "speckit.jev-review.plan",
+      "optional": false,
+      "description": "Automatically run authorized plan review"
+    },
+    "after_checklist": {
+      "command": "speckit.jev-review.checklist",
+      "optional": false,
+      "description": "Automatically run authorized checklist review"
+    },
+    "after_tasks": {
+      "command": "speckit.jev-review.tasks",
+      "optional": false,
+      "description": "Automatically run authorized tasks review"
+    },
+    "after_analyze": {
+      "command": "speckit.jev-review.analyze",
+      "optional": false,
+      "description": "Automatically run authorized analyze review"
+    },
+    "after_implement": {
+      "command": "speckit.jev-review.implement",
+      "optional": false,
+      "description": "Automatically run authorized implement review"
+    },
+    "after_converge": {
+      "command": "speckit.jev-review.converge",
+      "optional": false,
+      "description": "Automatically run authorized converge review"
+    }
+  }
+}

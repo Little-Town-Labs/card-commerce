@@ -1,0 +1,3 @@
+# Data model
+
+Each posted event joins a location, original sale channel and date in the retailer time zone. Use the order’s line prices, discounts, tax and private snapshots. Refund minus reversed merchandise and tax is any shipping refund. Count only actual captures and refunds in net collections. Current availability comes from the catalog projection and asset cost from the pricing book. An export is a versioned named collection of related records, generation time and row counts. Use the operation journal's timestamp for each posting. Keep pending amounts and declines visible as event flows. Charge amounts on orders and amounts settled in payments have distinct columns.

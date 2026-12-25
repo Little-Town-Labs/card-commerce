@@ -1,0 +1,5 @@
+# Local HTTP contract
+
+POST /api/register/open issues a bounded allocation and returns the shift snapshot. GET /api/register?locationId=… gives scoped shift status. POST /api/register/:id/tickets commits one exact sequence with Idempotency-Key. POST /api/register/:id/close verifies sealed sequence, remaining stock and counted cash before releasing unused units. Bind operations to the original device by a separate local proof header and to the current employee. POST /api/register/:id/settle records one simulated manager disposition per outstanding tender. Do not pass raw device proof into a journal.
+
+JSON input. Staff requests require a session cookie. Public shop and device requests use their documented narrower routes. State changes require same-origin requests. Reject malformed inputs, missing sessions, disallowed roles, unavailable resources and conflicting state with 400, 401, 403, 404 and 409 respectively. Respond to server faults with a safe message, never SQL. No live external calls.

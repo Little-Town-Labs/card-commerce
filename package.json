@@ -1,0 +1,33 @@
+{
+  "name": "card-commerce",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@11.28.5",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "preview:build": "node scripts/preview/build.mjs && pnpm build && node scripts/preview/build.mjs trace",
+    "preview:verify": "pnpm compile && node --test --test-concurrency=1 tests/preview/*.test.mjs",
+    "preview:package": "pnpm compile && node tests/preview/packaging.mjs",
+    "preview:stage": "node scripts/preview/stage.mjs",
+    "dev": "pnpm compile && node scripts/run.mjs dev",
+    "start": "node scripts/run.mjs start",
+    "compile": "pnpm --filter @card/contracts build && pnpm --filter @card/api build",
+    "typecheck": "pnpm compile && pnpm --filter @card/web typecheck && tsc --noEmit -p tests",
+    "build": "pnpm compile && pnpm --filter @card/web build",
+    "test": "pnpm compile && node scripts/run.mjs test",
+    "e2e": "node scripts/run.mjs e2e",
+    "verify": "pnpm typecheck && pnpm test && pnpm build && pnpm e2e",
+    "format": "prettier --write apps packages scripts tests"
+  },
+  "devDependencies": {
+    "@card/contracts": "workspace:*",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
+    "pg": "8.23.1",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3"
+  }
+}

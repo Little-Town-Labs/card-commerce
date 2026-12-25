@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "assets": {
+    "lifecycle-routing.md": "41f82be39f3c48cc79e3289eb757b52b2da5b6d35f0a73d996c46793cd5f0765",
+    "spec-kit-extension/commands/speckit.jev-review.analyze.md": "a39a73e3253dae929f5adf75e35395d3b24fd50cf3859f8b62e06c618315a6b5",
+    "spec-kit-extension/commands/speckit.jev-review.checklist.md": "6e95043588c6893bcec5c46deb6817205d0f94f43ab5c24076d9f398c171b16f",
+    "spec-kit-extension/commands/speckit.jev-review.clarify.md": "5c66329d385a19a621747bf1b177d69da447e1156258522fac35d10c0982933d",
+    "spec-kit-extension/commands/speckit.jev-review.constitution.md": "8e7bda8b3e60e0c7a35761267277ee83b1c1e3989721a35b3b93043b762e836d",
+    "spec-kit-extension/commands/speckit.jev-review.converge.md": "6dfd8017a220e041727e6f84e09a94bed70e96b681e130484988f4f3777cbdd1",
+    "spec-kit-extension/commands/speckit.jev-review.implement.md": "7065c678b17d002b25b20cdeda17964787749c0a80de7101ecc57c82ec5b45ba",
+    "spec-kit-extension/commands/speckit.jev-review.lifecycle.md": "409862cb33714b18557591591e002d3d7ca33021af8395824dcf2b405d7c8853",
+    "spec-kit-extension/commands/speckit.jev-review.plan.md": "9838e3b82d56e0bd55b08f093731713bed9d967f645320033a246063a81ef509",
+    "spec-kit-extension/commands/speckit.jev-review.specify.md": "57b2d829a445df4213cf0d6525e1c159fe2d53935b6ab103e0dfe8ac52b894ba",
+    "spec-kit-extension/commands/speckit.jev-review.tasks.md": "9ec232f9a8923d670a877fc0cd339e30ed96b539e50ce2cb1caf69c43bd6230a",
+    "spec-kit-extension/extension.yml": "434372d1d0d3b815823216aad4c4d3fb856495394e15b145823bacdc8bc5503c"
+  },
+  "files": {
+    ".specify/jev-review-lifecycle.md": "41f82be39f3c48cc79e3289eb757b52b2da5b6d35f0a73d996c46793cd5f0765",
+    ".agents/skills/speckit-jev-review-constitution/SKILL.md": "3eb802c7745d94010e9e665fc98bf8b057465521718ba0c8446ec7f8cf9c4754",
+    ".agents/skills/speckit-jev-review-specify/SKILL.md": "8770f31016a1f5d1a386c30e4dff9675feb2d9cf2a5f3fb34ec84d6d43904b49",
+    ".agents/skills/speckit-jev-review-clarify/SKILL.md": "20561e510e9a202544860d6587ee1bf8dc80619a7ba511cb263d797558dd0816",
+    ".agents/skills/speckit-jev-review-plan/SKILL.md": "377b7d008bdaed9e935a5a4a54688fc8ca0374eca2200c4688b43a1906ad6bee",
+    ".agents/skills/speckit-jev-review-checklist/SKILL.md": "2ce95afbe585581c2f05401c5d20dde252ec5cfa96c630816bee39b6bb5d655f",
+    ".agents/skills/speckit-jev-review-tasks/SKILL.md": "9a35d64528563e1a2ef4a7afa7193e33dc5aa51182183699b6a210c367ba7231",
+    ".agents/skills/speckit-jev-review-analyze/SKILL.md": "809d3db5d7b0a3f8a32dd33d2b035fda88d5decf6e2eae97128b4cdb95a676b2",
+    ".agents/skills/speckit-jev-review-implement/SKILL.md": "bdfd8ddf8f8b0e1f74e5abecca9f21f19e2b3e61ed5711e2d8c4c82e15d767d9",
+    ".agents/skills/speckit-jev-review-converge/SKILL.md": "f26a1a6527819b394668a2852a6e2654bc6ed4c08fa8e55f18c5699868eb194e",
+    ".agents/skills/speckit-jev-review-lifecycle/SKILL.md": "61b2521885a91412aeb641e3d4c6eff347012a99df9d89fa9a4a5ea5a4686b83"
+  }
+}

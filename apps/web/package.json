@@ -1,0 +1,26 @@
+{
+  "name": "@card/web",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@11.28.5",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "next build --webpack"
+  },
+  "dependencies": {
+    "@card/api": "workspace:*",
+    "@card/contracts": "workspace:*",
+    "@fontsource-variable/geist": "5.3.1",
+    "lucide-react": "1.96.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0"
+  }
+}

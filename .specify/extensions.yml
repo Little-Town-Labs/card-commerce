@@ -1,0 +1,86 @@
+installed:
+- jev-review
+settings:
+  auto_execute_hooks: true
+hooks:
+  after_constitution:
+  - extension: jev-review
+    command: speckit.jev-review.constitution
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.jev-review.constitution?
+    description: Automatically run authorized constitution review
+    condition: null
+  after_specify:
+  - extension: jev-review
+    command: speckit.jev-review.specify
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.jev-review.specify?
+    description: Automatically run authorized specify review
+    condition: null
+  after_clarify:
+  - extension: jev-review
+    command: speckit.jev-review.clarify
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.jev-review.clarify?
+    description: Automatically run authorized clarify review
+    condition: null
+  after_plan:
+  - extension: jev-review
+    command: speckit.jev-review.plan
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.jev-review.plan?
+    description: Automatically run authorized plan review
+    condition: null
+  after_checklist:
+  - extension: jev-review
+    command: speckit.jev-review.checklist
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.jev-review.checklist?
+    description: Automatically run authorized checklist review
+    condition: null
+  after_tasks:
+  - extension: jev-review
+    command: speckit.jev-review.tasks
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.jev-review.tasks?
+    description: Automatically run authorized tasks review
+    condition: null
+  after_analyze:
+  - extension: jev-review
+    command: speckit.jev-review.analyze
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.jev-review.analyze?
+    description: Automatically run authorized analyze review
+    condition: null
+  after_implement:
+  - extension: jev-review
+    command: speckit.jev-review.implement
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.jev-review.implement?
+    description: Automatically run authorized implement review
+    condition: null
+  after_converge:
+  - extension: jev-review
+    command: speckit.jev-review.converge
+    enabled: true
+    optional: false
+    priority: 10
+    prompt: Execute speckit.jev-review.converge?
+    description: Automatically run authorized converge review
+    condition: null

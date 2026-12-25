@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "extensions": {
+    "jev-review": {
+      "version": "1.0.2",
+      "source": "local",
+      "manifest_hash": "sha256:434372d1d0d3b815823216aad4c4d3fb856495394e15b145823bacdc8bc5503c",
+      "enabled": true,
+      "priority": 10,
+      "registered_commands": {
+        "codex": [
+          "speckit.jev-review.constitution",
+          "speckit.jev-review.specify",
+          "speckit.jev-review.clarify",
+          "speckit.jev-review.plan",
+          "speckit.jev-review.checklist",
+          "speckit.jev-review.tasks",
+          "speckit.jev-review.analyze",
+          "speckit.jev-review.implement",
+          "speckit.jev-review.converge",
+          "speckit.jev-review.lifecycle"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-12-25T00:50:53.055107+00:00"
+    }
+  }
+}
