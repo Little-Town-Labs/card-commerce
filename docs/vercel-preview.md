@@ -146,8 +146,8 @@ existing Neon test installation. Skip initialization for an existing store.
 
 3. From the **original checkout** generate the installation SQL and inspect
    it before applying. Check the database, project ID and UUID. The original
-   migrations remain unchanged. The generator checks all 19 file digests and
-   applies 14 schema files, omitting the demo role statement and five
+   migrations remain unchanged. The generator checks all 20 file digests and
+   applies 15 schema files, omitting the demo role statement and five
    fixture files. The [preconditions](../scripts/preview/before.sql) and
    [lookup roles](../scripts/preview/after.sql) are part of the same
    transaction. The installer requires the four standard namespaces of
@@ -346,9 +346,21 @@ hex. No browser origin, cookies, redirect, credential logging or public client
 variable. Aegis pushes only the current approved fields. Catalog staff query a
 paged mirror in Neon, never the source host. Reject duplicate identities, older
 or conflicting snapshots and unexpected size changes. Only the current snapshot
-is stored, separate from the retailer-scoped links. No source artwork or
+is stored, separate from the retailer-scoped links. No image files or
 historical series are included. This is for private evaluation only.
 
 To pause, disable the publisher timer and leave the last good snapshot intact.
 For rollback promote the previous protected build and preserve the additive
 tables. A later deployment can resume against the retained links.
+
+## Stage 1 staff artwork
+
+Apply db/024-staff-artwork.sql after 023 in a single pilot transaction as
+card_install. Deploy the reader before enabling version 2 publication. A
+same-time v1 upgrade must match the existing snapshot after removing URLs.
+Once upgraded, keep v1 publishers paused even during rollback.
+
+Catalog staff load TCGCSV imageUrl values directly from the TCGplayer CDN.
+The CDN sees the browser IP and requested product. Requests omit the referrer.
+Missing or rejected images leave the text and inventory workflow available.
+No images enter the storefront, checkout, SKU export or application storage.

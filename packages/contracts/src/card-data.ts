@@ -45,7 +45,7 @@ const text = z
   .max(180)
   .regex(/^[^\p{Cc}]+$/u);
 export const liveKey = z.strictObject({ g: positiveId, p: positiveId, finish: text.max(48) });
-export const liveItem = liveKey.extend({
+export const legacyItem = liveKey.extend({
   name: text,
   code: text.max(64),
   number: text.nullable(),
@@ -53,6 +53,13 @@ export const liveItem = liveKey.extend({
   cents: z.int().nonnegative().max(2147483647).nullable(),
   bps: z.int().min(-10000).max(2147483647).nullable(),
 });
+export function catalogUrl(p: number) {
+  return 'https://tcgplayer-cdn.tcgplayer.com/product/' + p + '_200w.jpg';
+}
+export const liveItem = legacyItem
+  .extend({ imageUrl: z.string().nullable() })
+  .refine((row) => row.imageUrl === null || row.imageUrl === catalogUrl(row.p));
+export type StaffImage = { p: number; imageUrl: string };
 export type LiveKey = z.infer<typeof liveKey>;
 export type LiveItem = z.infer<typeof liveItem>;
 export type MarketPage = {
@@ -62,7 +69,7 @@ export type MarketPage = {
   more: boolean;
   total: number;
 };
-export function retailKind(item: LiveItem) {
+export function retailKind(item: Pick<LiveItem, 'kind' | 'name'>) {
   if (item.kind !== 'sealed' || item.name.length > 90) return null;
   // A display, mixed listing or multiple pack must never become one unit.
   const title = item.name.replace(/\bBooster (Box Case|Box|Pack)$/i, '');

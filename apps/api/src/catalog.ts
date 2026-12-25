@@ -1,5 +1,13 @@
 import { references } from './card-data.js';
-import { market, searchInput, linked, changeLink, linkChange } from './live-catalog.js';
+import {
+  artwork,
+  artworkQuery,
+  market,
+  searchInput,
+  linked,
+  changeLink,
+  linkChange,
+} from './live-catalog.js';
 import { liveKey } from '@card/contracts';
 import { Query, Get, Body, Controller, Param, Patch, Post, Req } from '@nestjs/common';
 import type { Request } from 'express';
@@ -93,6 +101,15 @@ export class Catalog {
     } catch {
       fail(503, 'Card Data unavailable. Enter product details manually.');
     }
+  }
+  @Get('card-data/artwork')
+  art(@Req() req: Request, @Query() query: unknown) {
+    return this.db.asMember(
+      cookie(req),
+      'catalog',
+      (ctx) => artwork(ctx, artworkQuery.parse(query).ids),
+      false,
+    );
   }
   @Get('card-data/live')
   live(@Req() req: Request, @Query() query: unknown) {

@@ -1828,3 +1828,21 @@ td.skuCol {
 .cardLookup .actions {
   flex-wrap: wrap;
 }
+.staffArt {
+  object-fit: contain;
+  flex: none;
+  border-radius: 5px;
+  background: var(--soft);
+  max-width: 100%;
+}
+.staffQuote {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+}
+.staffQuote .marketQuote { min-width: 0; }
+@media (max-width: 480px) {
+  .staffQuote img { width: 64px; height: 86px; }
+}

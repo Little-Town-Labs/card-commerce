@@ -1,4 +1,5 @@
 'use client';
+import { StaffArt } from './staff-art';
 import { useEffect, useState } from 'react';
 import {
   kindLabels,
@@ -14,19 +15,22 @@ export function identity({ g, p, finish }: LiveKey) {
   return { g, p, finish };
 }
 
-function Quote({ item }: { item: LiveItem }) {
+function Quote({ item, size = 72 }: { item: LiveItem; size?: number }) {
   const bps = item.bps;
   return (
-    <div className="marketQuote">
-      <b>{item.name}</b>
-      <small>
-        {item.code} · {item.number && item.number + ' · '}
-        {item.finish} · ID {item.p}
-      </small>
-      <span>
-        {item.cents ? usd(item.cents) : 'Price unavailable'}
-        {bps !== null && ' · ' + (bps > 0 ? '+' : '') + (bps / 100).toFixed(2) + '% over 7d'}
-      </span>
+    <div className="staffQuote">
+      <StaffArt image={item} name={item.name + ' · ' + item.finish} size={size} />
+      <div className="marketQuote">
+        <b>{item.name}</b>
+        <small>
+          {item.code} · {item.number && item.number + ' · '}
+          {item.finish} · ID {item.p}
+        </small>
+        <span>
+          {item.cents ? usd(item.cents) : 'Price unavailable'}
+          {bps !== null && ' · ' + (bps > 0 ? '+' : '') + (bps / 100).toFixed(2) + '% over 7d'}
+        </span>
+      </div>
     </div>
   );
 }
@@ -220,7 +224,7 @@ export function SkuReference({ item }: { item: Sku }) {
       {status && !status.key && !choice && <LivePicker select={choose} kind={item.kind} />}
       {status && !status.key && choice && (
         <>
-          <Quote item={choice} />
+          <Quote item={choice} size={120} />
           <button className="button" disabled={busy} onClick={() => update('attach', choice)}>
             Confirm link to {item.code}
           </button>
@@ -233,7 +237,7 @@ export function SkuReference({ item }: { item: Sku }) {
         <>
           <AsOf page={status} />
           {status.items[0] ? (
-            <Quote item={status.items[0]} />
+            <Quote item={status.items[0]} size={120} />
           ) : (
             <span>
               Unavailable · {status.key.g}/{status.key.p} · {status.key.finish}

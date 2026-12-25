@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { can, findSku, kindLabels, matches, type Sku } from '@card/contracts';
+import { useInventoryArt, StaffArt } from './staff-art';
 import { SkuReference } from './live-picker';
 import { ArtTile } from './art';
 import { count, Dialog, Empty, field, Form, Heading, usd, useStore } from './ui';
@@ -70,6 +71,7 @@ export function ProductEditor({ item, variant = false }: { item?: Sku; variant?:
 
 export function ItemDetail({ id }: { id: string }) {
   const { data, modal } = useStore();
+  const cover = useInventoryArt([id]);
   const item = data.items.find((x) => x.id === id);
   if (!item)
     return (
@@ -83,7 +85,12 @@ export function ItemDetail({ id }: { id: string }) {
     <Dialog title="Product details">
       <div className="stack">
         <div className="detailHero">
-          <ArtTile art={item.art} kind={item.kind} size={86} />
+          <StaffArt
+            name={item.name}
+            image={cover[id]}
+            size={86}
+            fallback={<ArtTile art={item.art} kind={item.kind} size={86} />}
+          />
           <div>
             <h2>{description(item)}</h2>
             <p>
@@ -304,6 +311,12 @@ export function CatalogView({ bundles = false }: { bundles?: boolean }) {
   if (sort === 'Fewest available') rows.sort((a, b) => a.available - b.available);
   const pageSize = 12;
   const start = Math.min(cursor, Math.max(0, (Math.ceil(rows.length / pageSize) - 1) * pageSize));
+  const artwork = useInventoryArt(
+    rows
+      .slice(start, start + pageSize)
+      .filter((i) => ['pack', 'box', 'case'].includes(i.kind))
+      .map((i) => i.id),
+  );
   function changeStatus(value: StatusFilter) {
     setTerm('');
     setKind('All products');
@@ -501,7 +514,7 @@ export function CatalogView({ bundles = false }: { bundles?: boolean }) {
                   <tr key={i.id} onClick={() => inspect(i)}>
                     <td>
                       <button className="itemButton" aria-label={'View ' + description(i)}>
-                        <ProductLabel item={i} />
+                        <ProductLabel item={i} image={artwork[i.id]} />
                       </button>
                     </td>
                     <td className="skuCol">{i.code}</td>
@@ -522,7 +535,7 @@ export function CatalogView({ bundles = false }: { bundles?: boolean }) {
             <div className="mobileItems">
               {rows.slice(start, start + pageSize).map((i) => (
                 <button key={i.id} onClick={() => inspect(i)} aria-label={'View ' + description(i)}>
-                  <ProductLabel item={i} />
+                  <ProductLabel item={i} image={artwork[i.id]} />
                   <div className="right">
                     <b>{usd(i.priceCents)}</b>
                     <small

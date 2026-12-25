@@ -43,6 +43,26 @@ test('authorized, atomic and monotone snapshot, exact links, isolation, receipts
   ]) {
     assert.equal((await post({ ...initial, ...bad })).status, 409);
   }
+  const url = 'https://tcgplayer-cdn.tcgplayer.com/product/14_200w.jpg';
+  const withArt = { ...initial, version: 2, items: initial.items.map((i) => ({ ...i, imageUrl: url })) };
+  for (const imageUrl of [
+    url + '?q=1',
+    url.replace('14', '15'),
+    url.replace('https', 'http'),
+    url.replace('tcgplayer.com', 'example.org'),
+  ]) {
+    assert.equal(
+      (await post({ ...withArt, items: withArt.items.map((i) => ({ ...i, imageUrl })) })).status,
+      409,
+    );
+  }
+  assert.equal(
+    (await post({ ...withArt, items: withArt.items.map((i) => ({ ...i, cents: 5 })) })).status,
+    409,
+  );
+  assert.equal((await post(withArt)).status, 200);
+  assert.equal((await post(withArt)).status, 200);
+  assert.equal((await post(initial)).status, 409);
   const { owner, locationId } = await api.store();
   const other = await api.store();
   const cashier = api.client();
@@ -73,19 +93,28 @@ test('authorized, atomic and monotone snapshot, exact links, isolation, receipts
   await cashier.get(path, 403);
   await cashier.post(path, { action: 'detach', key }, 403);
   assert.deepEqual((await owner.get(path)).key, key);
+  const art = '/card-data/artwork?ids=' + id;
+  await cashier.get(art, 403);
+  await api.client().get(art, 401);
+  assert.deepEqual(await other.owner.get(art), []);
+  assert.deepEqual(await owner.get(art), [{ sku: id, p: key.p, imageUrl: url }]);
+  assert.equal((await owner.get(path)).items[0].imageUrl, url);
   const file = await owner.post('/reports/export', {});
+  assert.ok(!JSON.stringify(file).includes(url));
   assert.equal(file.datasets.card_references[0].sku_id, id);
   assert.equal((await other.owner.post('/reports/export', {})).datasets.card_references.length, 0);
   const newer = {
     ...initial,
+    version: 2,
     stamp: new Date().toISOString(),
     items: [
-      { ...pack, cents: 999 },
-      { ...pack, p: 16 },
+      { ...pack, cents: 999, imageUrl: null },
+      { ...pack, p: 16, imageUrl: null },
     ],
   };
   assert.equal((await post(newer)).status, 200);
   assert.equal((await owner.get(path)).items[0].cents, 999);
+  assert.deepEqual(await owner.get(art), []);
   await owner.post(path, { action: 'attach', key: { ...key, p: 16 } }, 409);
   await owner.post(path, { action: 'detach', key: { ...key, p: 16 } }, 404);
   await owner.post('/stock', { locationId, skuId: id, action: 'receive', quantity: 2 });

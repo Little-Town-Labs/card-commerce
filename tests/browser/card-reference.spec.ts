@@ -5,14 +5,23 @@ test('link an exact sealed reference, reopen and unlink without changing price',
   page,
   request,
 }) => {
+  const imageUrl = 'https://tcgplayer-cdn.tcgplayer.com/product/17_200w.jpg';
+  await page.route(imageUrl, async (route) => {
+    expect(route.request().headers().referer).toBeUndefined();
+    await route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="120"><rect width="80" height="120" fill="teal"/></svg>',
+    });
+  });
   const response = await request.post('/api/card-data/sync', {
     headers: { authorization: 'Bearer ' + process.env.CARD_CATALOG_SYNC },
     data: {
-      version: 1,
+      version: 2,
       category: 68,
       stamp: new Date().toISOString(),
       items: [
         {
+          imageUrl,
           g: 22,
           p: 17,
           finish: 'Normal',
@@ -34,18 +43,29 @@ test('link an exact sealed reference, reopen and unlink without changing price',
   await page.getByLabel('SKU', { exact: true }).fill('BOX-TEST');
   await button(page, 'Search live One Piece catalog').click();
   await page.getByLabel('Search live catalog').fill('Sunrise OP12');
+  const art = dialog(page).locator('img.staffArt').first();
+  await expect(art).toHaveAttribute('src', imageUrl);
+  await expect.poll(() => art.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(80);
   await button(page, 'Use Booster box').click();
+  await expect(art).toBeVisible();
   await expect(dialog(page)).toContainText('Link on save');
   await expect(page.getByLabel('Price (USD)')).toHaveValue('26.55');
   await save(page, 'Add product');
   await expect(dialog(page)).toHaveCount(0);
+  await expect(page.locator('img.staffArt:visible')).toHaveCount(1);
   const search = page.getByLabel('Search inventory');
   await search.fill('BOX-TEST');
   await search.press('Enter');
   await expect(dialog(page)).toContainText('$14.00');
+  await expect(art).toBeVisible();
   await expect(dialog(page)).toContainText('$26.55');
   page.once('dialog', async (d) => d.accept());
   await button(page, 'Remove catalog link').click();
   await expect(button(page, 'Search live One Piece catalog')).toBeVisible();
+  await expect(dialog(page).locator('img.staffArt')).toHaveCount(0);
+  await page.route(imageUrl, (route) => route.abort());
+  await button(page, 'Search live One Piece catalog').click();
+  await expect(button(page, 'Choose Booster box')).toBeVisible();
+  await expect(dialog(page).locator('img.staffArt')).toHaveCount(0);
   await expect(dialog(page)).toContainText('$26.55');
 });

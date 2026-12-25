@@ -1,0 +1,4 @@
+- [x] T1 FR1 publisher, migration and bounded input tests
+- [x] T2 FR2,3 private inventory read and staff UI
+- [x] T3 FR1–3 access, outage, browser and regression checks
+- [x] T4 Review and rollout evidence

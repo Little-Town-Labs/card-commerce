@@ -1,0 +1,1 @@
+- [x] Restricted to existing staff controls and direct catalog URLs. Test exact identity, URL failure, roles and mobile use.

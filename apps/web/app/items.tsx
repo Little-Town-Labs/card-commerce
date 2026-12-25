@@ -1,4 +1,6 @@
 'use client';
+import { StaffArt } from './staff-art';
+import { type StaffImage } from '@card/contracts';
 import { identity, LivePicker } from './live-picker';
 import { retailKind, type LiveItem } from '@card/contracts';
 import { CardPicker } from './card-picker';
@@ -17,10 +19,23 @@ import { ArtTile, colors } from './art';
 import { field, Select } from './ui';
 
 export const description = (s: Sku) => (s.variant === 'Standard' ? s.name : s.name + ' · ' + s.variant);
-export function ProductLabel({ item, compact = false }: { item: Sku; compact?: boolean }) {
+export function ProductLabel({
+  item,
+  compact = false,
+  image,
+}: {
+  item: Sku;
+  compact?: boolean;
+  image?: StaffImage;
+}) {
   return (
     <span className="itemLabel">
-      <ArtTile art={item.art} kind={item.kind} size={compact ? 39 : 47} />
+      <StaffArt
+        image={image}
+        name={item.name}
+        size={compact ? 39 : 47}
+        fallback={<ArtTile art={item.art} kind={item.kind} size={compact ? 39 : 47} />}
+      />
       <span className="grow">
         <b>{description(item)}</b>
         <small>
@@ -60,6 +75,7 @@ export function SkuFields({
         !virtual &&
         (linked ? (
           <div className="cardLookup">
+            <StaffArt image={linked} name={linked.name} size={112} />
             <b>
               Link on save · {linked.code} · ID {linked.p} · {linked.finish}
             </b>

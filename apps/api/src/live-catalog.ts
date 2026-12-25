@@ -5,6 +5,8 @@ import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import {
   liveItem,
+  legacyItem,
+  id,
   liveKey,
   retailKind,
   type LiveItem,
@@ -14,18 +16,43 @@ import {
 import { audit, fail, one, rows, type Context, type Db } from './db.js';
 import type { PreviewConfig } from './preview-config.js';
 
-const batch = z.strictObject({
+const legacy = z.strictObject({
   version: z.literal(1),
   category: z.literal(68),
   stamp: z.iso.datetime({ offset: true }),
-  items: z.array(liveItem).min(1).max(20000),
+  items: z.array(legacyItem).min(1).max(20000),
 });
+const batch = z.discriminatedUnion('version', [
+  legacy,
+  legacy.extend({
+    version: z.literal(2),
+    items: z.array(liveItem).min(1).max(20000),
+  }),
+]);
+export const artworkQuery = z.strictObject({
+  ids: z
+    .string()
+    .transform((s) => s.split(','))
+    .pipe(z.array(id).min(1).max(12)),
+});
+export async function artwork({ tx }: Context, ids: string[]) {
+  return rows<{ sku: string; p: number; imageUrl: string }>(
+    tx,
+    sql`
+   SELECT l.sku_id AS sku,i.p,i."imageUrl" FROM card_links l
+   JOIN card_reference.items i USING(g,p,finish)
+   WHERE l.sku_id IN (${sql.join(
+     ids.map((v) => sql`${v}::uuid`),
+     sql`,`,
+   )}) AND i."imageUrl" IS NOT NULL`,
+  );
+}
 const hash = (s: string) => createHash('sha256').update(s).digest();
 
 async function publish(db: Db, body: unknown, hosted: boolean) {
   const parsed = batch.safeParse(body);
   if (!parsed.success) return null;
-  const { stamp, items } = parsed.data;
+  const { stamp, items, version } = parsed.data;
   const age = Date.now() - Date.parse(stamp);
   if (age < -300000 || age >= 172800000 || (hosted && items.length < 7000)) return null;
   const keys = new Set(items.map((x) => JSON.stringify([x.g, x.p, x.finish])));
@@ -34,23 +61,32 @@ async function publish(db: Db, body: unknown, hosted: boolean) {
   const digest = hash(json).toString('hex');
   return db.transaction(async (tx) => {
     await tx.execute(sql`SELECT pg_advisory_xact_lock(937331802)`);
-    const [old] = await rows<{ stamp: string; digest: string; total: number }>(
+    const [old] = await rows<{ stamp: string; digest: string; total: number; version: number }>(
       tx,
       sql`SELECT * FROM card_reference.publication`,
     );
+    // Enrich the existing build once, without allowing an in-place price change.
+    const upgrade =
+      old?.version === 1 &&
+      parsed.data.version === 2 &&
+      Date.parse(stamp) === Date.parse(old.stamp) &&
+      hash(JSON.stringify(parsed.data.items.map(({ imageUrl: _url, ...row }) => row))).toString(
+        'hex',
+      ) === old.digest;
     if (
       old &&
-      (Date.parse(stamp) < new Date(old.stamp).getTime() ||
+      (version < old.version ||
+        Date.parse(stamp) < new Date(old.stamp).getTime() ||
         items.length < old.total * 0.9 ||
-        (Date.parse(stamp) === new Date(old.stamp).getTime() && digest !== old.digest))
+        (Date.parse(stamp) === new Date(old.stamp).getTime() && digest !== old.digest && !upgrade))
     )
       return null;
-    if (!old || Date.parse(stamp) > new Date(old.stamp).getTime()) {
+    if (!old || upgrade || Date.parse(stamp) > new Date(old.stamp).getTime()) {
       await tx.execute(sql`DELETE FROM card_reference.items`);
       await tx.execute(sql`INSERT INTO card_reference.items
-       SELECT * FROM jsonb_to_recordset(${json}::jsonb) AS r(g int,p int,finish text,name text,code text,number text,kind text,cents int,bps int)`);
-      await tx.execute(sql`INSERT INTO card_reference.publication(stamp,digest,total)
-       VALUES(${stamp},${digest},${items.length}) ON CONFLICT(singleton) DO UPDATE SET stamp=excluded.stamp,digest=excluded.digest,total=excluded.total`);
+       SELECT * FROM jsonb_to_recordset(${json}::jsonb) AS r(g int,p int,finish text,name text,code text,number text,kind text,cents int,bps int,"imageUrl" text)`);
+      await tx.execute(sql`INSERT INTO card_reference.publication(stamp,digest,total,version)
+       VALUES(${stamp},${digest},${items.length},${version}) ON CONFLICT(singleton) DO UPDATE SET stamp=excluded.stamp,digest=excluded.digest,total=excluded.total,version=excluded.version`);
     }
     return { stamp, total: items.length, digest };
   });

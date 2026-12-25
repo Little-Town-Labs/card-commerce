@@ -1,0 +1,1 @@
+Reuse captured_images. A versioned mirror adds one nullable field. Permit same-stamp upgrade only when the original digest matches the incoming non-art fields. Screen-specific batch read for visible SKUs uses catalog permission and existing row security. Validate canonical URL at ingest and display. Request directly, lazy, without referrer. Keep palette fallbacks.
