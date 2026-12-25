@@ -10,8 +10,10 @@ const files = [
   'pnpm-lock.yaml',
   'pnpm-workspace.yaml',
   '.vercelignore',
-  'apps/web/vercel.json',
+  'vercel.json',
+  'apps/api/index.mjs',
   'apps/web/next.config.mjs',
+  'apps/web/proxy.ts',
   'apps/web/public/till-worker.js',
   'scripts/preview/build.mjs',
   ...['apps/api', 'apps/web', 'packages/contracts'].flatMap((dir) => [

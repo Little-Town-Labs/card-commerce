@@ -53,11 +53,22 @@ test('fresh source copy excludes state, credentials, operator scripts, fixtures 
   assert.throws(() => stage(join(dir, 'denied'), root), /link/);
 });
 
-test('syncing the private repository does not opt in to automatic Vercel deployments', () => {
-  const config = new URL('../../apps/web/vercel.json', import.meta.url);
+test('Git builds main only and routes the export through the web service binding', () => {
+  const config = new URL('../../vercel.json', import.meta.url);
   const settings = JSON.parse(readFileSync(config, 'utf8'));
-  assert.equal(settings.git.deploymentEnabled, false);
-  assert.match(settings.buildCommand, /\brun preview:build$/);
+  assert.deepEqual(settings.git.deploymentEnabled, { '**': false, main: true });
+  assert.deepEqual(
+    settings.rewrites.map((r) => [r.source, r.destination.service]),
+    [
+      ['/api/reports/export', 'web'],
+      ['/api/(.*)', 'api'],
+      ['/(.*)', 'web'],
+    ],
+  );
+  assert.deepEqual(settings.services.web.bindings, [
+    { type: 'service', service: 'api', format: 'url', env: 'CARD_API_URL' },
+  ]);
+  assert.match(settings.services.web.buildCommand, /\brun preview:build$/);
 });
 
 test('preflight rejects production, unconfigured and mixed environments before compilation', () => {

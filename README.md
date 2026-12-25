@@ -5,15 +5,15 @@ Use fictional data and test transactions only.
 
 - **Local demo** opens with sample staff and merchandise. Anyone with access
   can assume any sample role. Keep the demo on loopback. Do not use a tunnel or LAN.
-- **[Private Vercel preview](docs/vercel-preview.md)** starts with an empty
+- **[Private Vercel preview](docs/vercel-preview.md)** uses a dedicated
   store, restricted access and a dedicated PostgreSQL database. Run
   `pnpm preview:verify` to rehearse it locally. See the
-  [deployment record](specs/020-vercel-preview/deployment.md) for hosted status.
+  [deployment record](specs/020-vercel-preview/services.md) for hosted status.
 
-The [private GitHub repository](https://github.com/poorlyordered/card-commerce)
-uses `main` for source. Automatic deployments from Git pushes are disabled.
-Follow the [preview guide](docs/vercel-preview.md#git-and-vercel) to publish
-an approved revision.
+The [GitHub repository](https://github.com/Little-Town-Labs/card-commerce)
+deploys changes to `main` through Vercel's Git integration. Production hosts
+a private test store. See [Git and Vercel](docs/vercel-preview.md#git-and-vercel)
+for local service testing and deployment checks.
 
 ## Local setup
 

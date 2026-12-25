@@ -1,6 +1,6 @@
 # Private Vercel preview
 
-See the [deployment record](../specs/020-vercel-preview/deployment.md)
+See the [deployment record](../specs/020-vercel-preview/services.md)
 for the current project status. This path gives an
 invited reviewer a workspace, a test storefront and an offline training
 register. Use fictional details throughout. Cart.com, Shopify and Lightspeed
@@ -45,7 +45,7 @@ pnpm preview:package "$builder_dir"
 ```
 
 This check runs the install and build commands from
-[vercel.json](../apps/web/vercel.json), extracts three functions and invokes
+[vercel.json](../tests/preview/standalone.json), extracts three functions and invokes
 their generated Node launchers with locally supplied routing headers. It
 checks that the export function supports streaming. The temporary build is
 removed on exit. You can retain the tools directory to repeat the check.
@@ -53,6 +53,8 @@ This cannot establish hosted routing, protection, pooler behavior, quotas,
 latency or recovery. See [hosted acceptance](#hosted-acceptance).
 
 ## Prepare the upload
+
+This standalone packaging exercise is for local verification only. Skip to [Git and Vercel](#git-and-vercel) for the hosted project.
 
 ```sh
 umask 077
@@ -77,46 +79,29 @@ other app, production branch or untrusted contribution should have access.
 
 ## Git and Vercel
 
-The source of record is [poorlyordered/card-commerce](https://github.com/poorlyordered/card-commerce)
+The source of record is [Little-Town-Labs/card-commerce](https://github.com/Little-Town-Labs/card-commerce)
 on `main`. The Vercel project is
 [card-commerce-preview](https://vercel.com/poorlyordereds-projects/card-commerce-preview).
-Keep the repository private. Check that **Settings → Git** points to this
-exact repository and that **Root Directory** is `apps/web`. Use
-[Git connect](https://vercel.com/docs/cli/git) on the existing project
-if the connection needs to be established. Importing a repository as a
-new Vercel project can trigger its first build.
+The linked repository is public. Keep operator files and credentials outside it.
+The [root configuration](../vercel.json) enables automatic builds from
+`main` only. Keep automatic domain assignment off. Never promote a test
+build or add a public domain.
 
-A Git push stores the revision on GitHub. [Automatic Git deployments](https://vercel.com/docs/project-configuration/git-configuration#git.deploymentenabled)
-are disabled by `git.deploymentEnabled` in [the web configuration](../apps/web/vercel.json).
-That setting keeps a push to the default branch from publishing anything.
-Keep it disabled during initialization. The build and API independently
-require the Preview environment. Never move Preview credentials to Production.
-
-To deploy an approved Git revision, start from a clean checkout. Confirm
-`git rev-parse HEAD` matches the approved SHA on GitHub, use the staging
-step above and [check the deployment history](#publish-an-approved-test-build).
-Record the source SHA and deployment ID together. The checkout includes
-operator tools and test fixtures that must stay out of the staged upload.
-Access to the private repository alone grants no store login.
+With Docker running and the Vercel CLI installed, run `pnpm services:dev`
+and then `node tests/services.mjs` in a second terminal. The launcher
+uses `vercel dev` with local synthetic data. Stop with Ctrl+C.
 
 ## Configure the approved project
 
-| Setting | Required value |
-|---|---|
-| Source / Root Directory | Staged source tree / `apps/web` |
-| Framework / Node | Next.js / 24.x |
-| Include source files outside Root Directory | Enabled so the service and contracts are available |
-| Build / install / output | Keep the commands in `apps/web/vercel.json` and the Next.js output default |
-| Deployment environment | Preview only. Enable system environment variables at build and runtime |
-| Access | Vercel Authentication covering every preview URL. Restrict project access to named testers and remove exceptions, automatic sharing and bypasses |
-| Data | Dedicated test database. Choose a nearby function region and check the account's connection limits |
+Use the repository root, framework preset Other, Node 24 and default
+project commands. The two services install and build independently.
+Next.js handles `/api/reports/export` and all non-API paths. NestJS handles
+other `/api/*` requests. Vercel injects `CARD_API_URL` into web functions
+for streaming exports. Never configure this variable manually.
 
-Confirm the [monorepo settings](https://vercel.com/docs/monorepos),
-[Node runtime](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions)
-and [deployment protection](https://vercel.com/docs/deployment-protection)
-before allowing the first upload. The [web setup](../apps/web/next.config.mjs)
-traces the workspace. The service uses the framework's Node functions. No
-Docker daemon or custom web server runs on Vercel.
+Keep Vercel Authentication on for every generated deployment URL.
+Check for sharing links, bypasses and domain exceptions. Use only the
+existing Neon test installation. Skip initialization for an existing store.
 
 ## Initialize the isolated database once
 
@@ -187,7 +172,7 @@ Docker daemon or custom web server runs on Vercel.
 
 ## Set Preview variables
 
-Use the approved project's **Preview** scope exclusively. Limit who may
+Use the approved project’s **Preview** and **Production** scopes. Limit who may
 upload source to that project. The build process has access to these
 values. Use [write-only secrets](https://vercel.com/docs/environment-variables/sensitive-environment-variables)
 for the database URL. Do not prefix any of these names with `NEXT_PUBLIC_`.
@@ -213,7 +198,7 @@ The [validator](../apps/api/src/preview-config.ts) also accepts the provider's
 optional `c-<number>` host segment and Azure region suffix. It rejects
 overrides and local demo settings. Never set `CARD_LOCAL` or `CARD_SOCKET`.
 Vercel supplies [system values](https://vercel.com/docs/environment-variables/system-environment-variables)
-`VERCEL=1`, `VERCEL_ENV=preview`, `VERCEL_TARGET_ENV=preview`, `VERCEL_URL`
+`VERCEL=1`, matching `VERCEL_ENV` and `VERCEL_TARGET_ENV` (preview or production), `VERCEL_URL`
 and `VERCEL_PROJECT_ID`. Enable automatic exposure of these values. The
 app checks the project and installation against the database. The protection
 variable records operator intent. Only a signed-out test can establish that
@@ -221,40 +206,10 @@ the platform gate works.
 
 ## Publish an approved test build
 
-Use an authorized, signed-in Vercel CLI from the staged source root.
-Confirm `card_team` is the intended team slug and `card_project` is the
-existing approved ID. Check the target after [linking](https://vercel.com/docs/cli/link).
-If either identifier differs, stop.
-
-```sh
-cd "$work/source"
-vercel link --project "$card_project" --scope "$card_team"
-vercel project inspect --scope "$card_team" --non-interactive
-```
-
-Linking can create a local environment file containing a short-lived
-credential. Move it outside the upload tree and verify the staged manifest
-again. Retain the CLI project link only in the private working directory.
-
-**Check the project's deployment history first.** Vercel assigns the
-[first deployment](https://vercel.com/docs/deployments/environments#first-deployment)
-to Production even when Preview was requested. The CLI may stop without
-creating any deployment. If the project has no deployments, stop before
-uploading Card Commerce. Do not set Preview credentials in Production.
-Any Production-targeted initialization requires separate authorization.
-A failed or canceled deployment counts while it remains in the history.
-A successful production deployment is unnecessary. Verify that the
-production domain serves no application before continuing.
-
-Only after target verification and deployment approval, use the
-[Preview deployment command](https://vercel.com/docs/cli/deploy).
-
-```sh
-vercel deploy --environment preview --scope "$card_team"
-```
-
-Use the unique HTTPS deployment address. The API rejects production,
-branch and custom aliases. Never promote this build. In an unapproved
+Push an approved revision to GitHub on `main`. Verify the Vercel
+Production deployment reports the same Git SHA, repository and branch.
+Check that the production domain serves no application. Use the generated
+deployment URL only. Never promote this build. In an unapproved
 browser with no cookies or bypass link, verify access is blocked on the
 root, `/api/health`, `/till`, `/till-worker.js`, shop paths and static assets.
 If a path is exposed, stop the exercise and restrict access before issuing

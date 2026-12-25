@@ -16,7 +16,7 @@ if (process.argv[2] === 'trace') {
     for (const required of [
       'apps/api/dist/handler.cjs',
       'apps/api/dist/hosted.js',
-      'apps/api/dist/main.js',
+      'apps/api/dist/application.js',
       'apps/api/dist/preview-export.js',
       'packages/contracts/dist/index.js',
     ]) {

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "**": false,
+      "main": true
+    }
+  },
+  "services": {
+    "api": {
+      "root": "apps/api",
+      "framework": "nestjs",
+      "entrypoint": "index.mjs",
+      "buildCommand": "cd ../.. && npx --yes pnpm@11.28.5 run compile",
+      "installCommand": "cd ../.. && npx --yes pnpm@11.28.5 install --frozen-lockfile"
+    },
+    "web": {
+      "root": "apps/web",
+      "framework": "nextjs",
+      "buildCommand": "cd ../.. && npx --yes pnpm@11.28.5 run preview:build",
+      "devCommand": "pnpm exec next dev --webpack -H 127.0.0.1 -p $PORT",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "api",
+          "format": "url",
+          "env": "CARD_API_URL"
+        }
+      ],
+      "installCommand": "cd ../.. && npx --yes pnpm@11.28.5 install --frozen-lockfile"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/reports/export",
+      "destination": {
+        "service": "web"
+      }
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "api"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "web"
+      }
+    }
+  ]
+}

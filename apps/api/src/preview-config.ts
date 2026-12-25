@@ -16,8 +16,12 @@ export function previewConfig(env: NodeJS.ProcessEnv) {
   const installation = env.CARD_PREVIEW_ID;
   if (
     env.VERCEL !== '1' ||
-    env.VERCEL_ENV !== 'preview' ||
-    env.VERCEL_TARGET_ENV !== 'preview' ||
+    (env.VERCEL_ENV !== 'preview' && env.VERCEL_ENV !== 'production') ||
+    env.VERCEL_TARGET_ENV !== env.VERCEL_ENV ||
+    (env.VERCEL_ENV === 'production' &&
+      (env.VERCEL_GIT_COMMIT_REF !== 'main' ||
+        !env.VERCEL_PROJECT_PRODUCTION_URL ||
+        env.CARD_REHEARSAL !== undefined)) ||
     env.CARD_PREVIEW_PROTECTION !== 'vercel-authentication' ||
     !host ||
     !deploymentHost.test(host) ||

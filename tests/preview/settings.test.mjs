@@ -69,3 +69,25 @@ test('reject direct or elevated URLs, ambiguous overrides and weaker transport w
       message: 'Invalid private preview configuration.',
     });
 });
+
+test('the Production target serves only main on its protected test deployment', () => {
+  const env = fixture();
+  const production = {
+    ...env,
+    VERCEL_ENV: 'production',
+    VERCEL_TARGET_ENV: 'production',
+    VERCEL_PROJECT_PRODUCTION_URL: 'public.vercel.app',
+    VERCEL_GIT_COMMIT_REF: 'main',
+  };
+  assert.equal(previewConfig(production).host, env.VERCEL_URL);
+  for (const changes of [
+    { VERCEL_GIT_COMMIT_REF: 'other' },
+    { VERCEL_PROJECT_PRODUCTION_URL: undefined },
+    { VERCEL_URL: production.VERCEL_PROJECT_PRODUCTION_URL },
+    { CARD_REHEARSAL: 'standalone' },
+    { CARD_PREVIEW_PROTECTION: undefined },
+    { CARD_LOCAL: 'synthetic' },
+  ]) {
+    assert.throws(() => previewConfig({ ...production, ...changes }), /configuration/);
+  }
+});

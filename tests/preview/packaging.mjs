@@ -42,7 +42,7 @@ async function buildPackages() {
   mkdirSync(workPath);
   const files = await glob('**', source);
   assert.deepEqual(Object.keys(files).sort(), contents);
-  const settings = JSON.parse(readFileSync(join(source, 'apps/web/vercel.json'), 'utf8'));
+  const settings = JSON.parse(readFileSync(new URL('./standalone.json', import.meta.url), 'utf8'));
   const result = await build({
     workPath,
     files,

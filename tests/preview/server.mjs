@@ -173,6 +173,7 @@ export async function harness(dir, socket, fixture, root, packagedRoute) {
           ...baseEnv,
           ...fixture,
           ...changes,
+          CARD_REHEARSAL: 'standalone',
           TEST_PREVIEW_SOCKET: relay,
           ...(trust ? { NODE_EXTRA_CA_CERTS: join(dir, 'test.crt') } : {}),
         },

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import type { Profile, Workspace } from '@card/contracts';
 
 export async function fixture() {
-  const path = '../apps/api/dist/main.js';
+  const path = '../apps/api/dist/application.js';
   const { createApi } = await import(path);
   const server = await createApi();
   await server.listen(0, '127.0.0.1');

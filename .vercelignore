@@ -34,3 +34,4 @@ scripts/register-device.mjs
 scripts/preview/operator.mjs
 scripts/preview/migrations.sha256
 **/.neon/
+scripts/preview/dev-api.mjs

@@ -22,7 +22,7 @@ Staff browser          Offline till             Guest storefront
 | Area | Starting points | Responsibility |
 |---|---|---|
 | Web | [Server](../apps/web/server.mjs), [staff](../apps/web/app/page.tsx), [shop](../apps/web/app/shop), [till](../apps/web/app/till) | Next.js and React. Use the local server on loopback or the protected preview functions. Only the till supports disconnected sales. |
-| Service | [Controllers](../apps/api/src/main.ts), [shared contracts](../packages/contracts/src), [database](../apps/api/src/db.ts) | Validate requests, authorize each action and isolate the retailer in a database transaction using Drizzle and node-postgres. |
+| Service | [Controllers](../apps/api/src/application.ts), [shared contracts](../packages/contracts/src), [database](../apps/api/src/db.ts) | Validate requests, authorize each action and isolate the retailer in a database transaction using Drizzle and node-postgres. |
 | Stock | [Movements](../db/003-stock.sql), [operations](../apps/api/src/stock.ts), [reservations](../db/010-channels.sql) | Expand a bundle into physical SKU quantities, combine duplicate requirements, enforce availability and project balances from signed movements. |
 | Selling | [Checkout](../apps/api/src/checkout.ts), [orders](../apps/api/src/orders.ts), [fulfillment](../apps/api/src/fulfillment.ts) | Preserve terms at sale. Track order, payment and handover independently. A refund can occur on a different day from its sale. |
 | Register | [Allocation and replay](../apps/api/src/register.ts), [browser journal](../apps/web/app/till/store.ts), [offline page cache](../apps/web/public/till-worker.js) | Reserve a fixed quantity before disconnection. Retain unsent tickets in IndexedDB. Release unused allocations after confirmed close. |

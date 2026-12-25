@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import next from 'next';
-import { createApi } from '../api/dist/main.js';
+import { createApi } from '../api/dist/application.js';
 
 const dev = process.argv[2] === 'dev';
 const port = Number(process.env.CARD_PORT);

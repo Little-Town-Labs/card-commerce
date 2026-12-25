@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { finished } from 'node:stream/promises';
-import { createApi } from './main.js';
+import { createApi } from './application.js';
 import { previewConfig, type PreviewConfig } from './preview-config.js';
 
 type Handler = (req: IncomingMessage, res: ServerResponse) => void;

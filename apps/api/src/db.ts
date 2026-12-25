@@ -41,8 +41,9 @@ export async function audit(ctx: Context, action: string, subject: string) {
 function localPool(): pg.PoolConfig {
   const socket = process.env.CARD_SOCKET;
   if (
-    process.env.VERCEL !== undefined ||
-    process.env.VERCEL_ENV !== undefined ||
+    ((process.env.VERCEL !== undefined || process.env.VERCEL_ENV !== undefined) &&
+      process.env.VERCEL_ENV !== 'development') ||
+    process.env.VERCEL_DEPLOYMENT_ID !== undefined ||
     process.env.CARD_PREVIEW_DATABASE_URL !== undefined ||
     process.env.CARD_LOCAL !== 'synthetic' ||
     !socket ||
