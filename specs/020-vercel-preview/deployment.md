@@ -1,5 +1,11 @@
 # Card Commerce private preview deployment
 
+**Ready for private testing.** [Open the protected preview](https://card-commerce-preview-jdhd7syq8-poorlyordereds-projects.vercel.app/)
+with the authorized Vercel account and a fresh owner code. The app was
+built from [6023b24](https://github.com/poorlyordered/card-commerce/commit/6023b240a332510cb3fec9de3c48307a7257cfc2).
+See [hosted verification](#hosted-verification) for the results and limits.
+Production is unassigned. Git deployments remain disabled.
+
 ## Lead decision | 2026-12-25
 
 The owner explicitly requested a private Vercel deployment and creation of
@@ -137,3 +143,77 @@ export bytes. Local fixture databases only for this suite. Gitleaks
 8.30.1 reported no secrets. The initial quality review found no
 remaining source blocker. Private log manifest `git-verification.sha256`
 is under pilot-06. The hosting decision remains separate.
+
+## Owner authorization | 2026-12-25 13:16 UTC
+
+The owner explicitly approved one empty, intentionally failed
+Production-targeted setup build, followed by a private Preview and its
+link. That resolves the first-build decision solely for this setup file.
+No promotion, production app, domain assignment, additional Production
+attempts, provider activation, customer data or store cutover are approved.
+
+Verified GitHub commit `6023b240a332510cb3fec9de3c48307a7257cfc2` on
+`main` against a fresh private clone and all 462 file hashes. Confirmed
+the Git connection to that repository, no Vercel deployments, no
+Production credentials, Preview-only variables and access protection.
+Use the 109-file stage from that clone only for Preview. The separate
+setup folder contains one configuration file with digest
+`62d9168ebd60a7d15675731bb0fc22eb90a10da0f8d639c0fbab2a43ff21a660`.
+Both install and build exit immediately with code 1. Skip domain assignment.
+
+## Hosted verification
+
+- **2026-12-25 13:17 UTC** — The isolated
+  [setup build](https://vercel.com/poorlyordereds-projects/card-commerce-preview/6aiKkyDXMVqJfDT7qQpJohER7UAu)
+  failed as intended during installation. Vercel recorded `exit 1`,
+  status `ERROR` and no alias assignment. The default Production
+  hostname returned 404 with `DEPLOYMENT_NOT_FOUND` before and after
+  Preview went live. Preserve the deployment history.
+- **13:18 UTC** — Vercel marked the
+  [Preview deployment](https://vercel.com/poorlyordereds-projects/card-commerce-preview/HzrD8EPXyq75BoMa7XLNtJVdYCKZ)
+  `READY` in iad1. Confirmed deployment ID
+  `dpl_HzrD8EPXyq75BoMa7XLNtJVdYCKZ`, source revision, no custom environment
+  and Preview as the only active target. The Vercel connector could
+  not find this deployment. The authenticated CLI verified it in the
+  owner team and the live checks below verified the exact HTTPS URL.
+- **13:19 UTC** — Signed-out visits to the root, health, workspace, till,
+  worker, shop and a static stylesheet each redirected to Vercel
+  authentication. A fresh browser reached Vercel login. Checked the
+  protected origin using the project's short-lived development identity.
+  The deployed app reported `ready` in Preview on Neon. Workspace and
+  export returned 401 without an app session. Demo sign-in returned 404.
+- **13:19–13:20 UTC** — A time-limited owner entry worked once. Reuse
+  returned 404. Verified cookie restrictions, one location, zero items,
+  zero sales and matching counts across 38 export datasets. Sign-out
+  invalidated the session. Chromium checked the access screen, workspace,
+  Reports and Storefront at 390 and 1440 pixels without overflow or page
+  exceptions. Browser authentication used the normal API with a separate
+  disposable code and ended with sign-out. No secrets were entered in
+  page fields or written to evidence.
+
+The lead accepts this restricted Preview deployment and access check.
+This was an empty-store exercise. Hosted orders, payments, physical
+registers, offline transactions and large-volume exports remain outside
+these checks. See the [hosted acceptance checklist](../../docs/vercel-preview.md#hosted-acceptance)
+before broader testing. Only fictional transactions are allowed. No
+production app was deployed, and the three current retail systems remain
+authoritative.
+
+For a fresh single-use code on the owner's Powerstation, run
+`~/.local/state/card-commerce/pilot-06/issue-entry`. The helper checks the
+approved host and project, writes the code to an owner-only file and
+prints its path. Issuing a new code invalidates an unused code. Never
+paste the code into a link, issue, deployment log or repository. Follow
+the [operator guide](../../docs/vercel-preview.md#open-the-workspace) for
+manual issuance. Private verification evidence is in pilot-06 under
+`hosted-evidence.sha256` with digest
+`0857603a166ee18a14807e001cba1e47cf2ef2b7ce65a9c7a8d2d55d07fef693`.
+
+## Closeout
+
+Inspected and exported the observed deployment and closeout checkpoints
+offline under the same review binding. No external evaluator call or
+provider spend occurred. Live advisory review remains pending separate
+policy and input approval. The earlier preparation record remains a
+historical snapshot. A documentation-only update after deployment
+does not change the revision served at the protected URL.
