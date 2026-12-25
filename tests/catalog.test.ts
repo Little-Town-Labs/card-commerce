@@ -56,3 +56,19 @@ test('lookup matches tokenized names and exact scans, prices are cents', async (
   await staff.login('cashier');
   await staff.post('/products', input, 403);
 });
+
+test('OP18 reference is restricted to catalog staff and does not mutate stock', async () => {
+  await api.client().get('/card-data', 401);
+  const staff = api.client();
+  await staff.login('cashier');
+  await staff.get('/card-data', 403);
+  const { owner } = await api.store();
+  const result = await owner.get('/card-data', 200);
+  assert.equal(result.source, 'fixture');
+  assert.deepEqual(
+    result.products.map((p: { id: string }) => p.id),
+    ['p01', 'p02', 'p03', 'p04'],
+  );
+  assert.equal(result.products[2].marketCents, null);
+  assert.equal((await owner.workspace()).items.length, 0);
+});

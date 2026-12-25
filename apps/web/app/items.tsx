@@ -1,4 +1,5 @@
 'use client';
+import { CardPicker } from './card-picker';
 import { useState } from 'react';
 import { Check } from 'lucide-react';
 import {
@@ -45,17 +46,31 @@ export function SkuFields({
   variant?: boolean;
   virtual?: boolean;
 }) {
+  const [name, setName] = useState(item?.name ?? '');
+  const [collection, setCollection] = useState(item?.collection ?? '');
+  const [edition, setEdition] = useState('Standard');
   const [art, setArt] = useState<Art>(item?.art || arts[0]);
   const [kind, setKind] = useState<Kind>(virtual ? 'bundle' : item?.kind || 'pack');
   return (
     <>
+      {!item && !virtual && (
+        <CardPicker
+          apply={(pack) => {
+            setName(pack.name);
+            setCollection(pack.set);
+            setEdition(pack.variant);
+            setKind('pack');
+          }}
+        />
+      )}
       {!variant && (
         <label>
           {virtual ? 'Bundle name' : 'Product name'}
           <input
             name="name"
             maxLength={90}
-            defaultValue={item?.name}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
             required
             placeholder={virtual ? 'Weekend starter kit' : 'Astral Rift'}
           />
@@ -68,7 +83,8 @@ export function SkuFields({
             <input
               name="collection"
               maxLength={90}
-              defaultValue={item?.collection}
+              value={collection}
+              onChange={(e) => setCollection(e.target.value)}
               required
               placeholder={virtual ? 'Store bundles' : 'Arcana'}
             />
@@ -116,7 +132,13 @@ export function SkuFields({
           {!item && !virtual && (
             <label>
               Variant
-              <input name="variant" maxLength={90} defaultValue="Standard" required />
+              <input
+                name="variant"
+                maxLength={90}
+                value={edition}
+                onChange={(e) => setEdition(e.target.value)}
+                required
+              />
             </label>
           )}
           <label>

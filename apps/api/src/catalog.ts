@@ -1,4 +1,5 @@
-import { Body, Controller, Param, Patch, Post, Req } from '@nestjs/common';
+import { references } from './card-data.js';
+import { Get, Body, Controller, Param, Patch, Post, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { sql } from 'drizzle-orm';
 import type { z } from 'zod';
@@ -82,6 +83,15 @@ export async function createProduct(ctx: Context, input: z.infer<typeof editSkuI
 @Controller()
 export class Catalog {
   constructor(private readonly db: Db) {}
+  @Get('card-data')
+  async cardData(@Req() req: Request) {
+    await this.db.asMember(cookie(req), 'catalog', async () => undefined, false);
+    try {
+      return await references();
+    } catch {
+      fail(503, 'Card Data unavailable. Enter product details manually.');
+    }
+  }
   @Post('products')
   create(@Req() req: Request, @Body() body: unknown) {
     return this.db.asMember(cookie(req), 'catalog', (ctx) =>

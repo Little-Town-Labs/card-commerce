@@ -187,6 +187,11 @@ export async function pressure(h, db, env, cookie) {
 export async function commerce(h, cookie) {
   const { call } = h;
   const workspace = async () => (await call('workspace', { cookie })).data;
+  assert.equal((await call('card-data')).status, 401);
+  const reference = await call('card-data', { cookie });
+  assert.equal(reference.status, 200);
+  assert.equal(reference.data.source, 'fixture');
+  assert.match(reference.headers['cache-control'], /no-store/);
   const { locationId } = await workspace();
   const report = 'reports?locationId=' + locationId;
   assert.equal((await call(report, { cookie })).status, 200);

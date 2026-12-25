@@ -1782,3 +1782,41 @@ td.skuCol {
 .accessNote svg {
   flex-shrink: 0;
 }
+
+.cardLookup,
+.referenceResults > div {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  justify-items: start;
+}
+.cardLookup .stack {
+  width: 100%;
+  min-width: 0;
+}
+.cardLookup small {
+  color: var(--muted);
+  line-height: 1.45;
+}
+.referenceResults {
+  width: 100%;
+  max-height: min(32vh, 285px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  padding: 0 12px;
+}
+.referenceResults > div {
+  padding: 12px 0;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+.referenceResults > div + div {
+  border-top: 1px solid var(--line);
+}
+.referenceResults span {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}

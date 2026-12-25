@@ -1,0 +1,4 @@
+- [x] T1 FR1–2 validate server boundary and synthetic parity
+- [x] T2 FR2–3 integrate catalog picker and approved prefill
+- [x] T3 FR1–3 permission and outage checks, hosted rehearsal and browser regression
+- [x] T4 Independent review and deployment record

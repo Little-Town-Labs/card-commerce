@@ -1,0 +1,1 @@
+- [x] Scope covers permission, missing/stale reference, sale continuity, supported kind and isolation. No live credential or retailer input required.
