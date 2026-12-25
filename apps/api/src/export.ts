@@ -13,6 +13,7 @@ const sources = {
   locations: sql`SELECT id,name FROM locations ORDER BY id`,
   staff: sql`SELECT id,name,role,status,service_actor FROM members ORDER BY id`,
   activity: sql`SELECT id::text,member_id,action,subject,created_at FROM activity ORDER BY activity.id`,
+  card_references: sql`SELECT sku_id,68 AS category_id,g AS group_id,p AS product_id,finish,linked_at FROM card_links ORDER BY sku_id`,
   catalog: sql`SELECT id,"productId" AS product_id,name,collection,kind,variant,code,barcode,art,"priceCents" AS price_cents,created_at FROM catalog ORDER BY id`,
   packaging: sql`SELECT parent_id,child_id,units FROM packaging ORDER BY parent_id`,
   components: sql`SELECT offer_id,sku_id,quantity FROM components ORDER BY offer_id,sku_id`,

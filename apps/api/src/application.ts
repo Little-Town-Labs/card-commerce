@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { syncRoute } from './live-catalog.js';
 import { Module, HttpException, Catch, type ArgumentsHost, type ExceptionFilter } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { ExpressAdapter } from '@nestjs/platform-express';
@@ -89,6 +90,7 @@ export async function createApi(config?: PreviewConfig) {
     handler.disable('x-powered-by');
     app.setGlobalPrefix('api');
     app.useGlobalFilters(new SafeErrors());
+    app.use(syncRoute(db, config));
     app.use((req: Request, res: Response, next: NextFunction) => {
       res.setHeader('Cache-Control', 'no-store');
       if (

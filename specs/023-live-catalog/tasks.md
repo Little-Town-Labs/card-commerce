@@ -1,0 +1,4 @@
+- [x] T1 FR3 key contract, migration, access, export and isolation tests
+- [x] T2 FR1–2,4 Aegis selection and exact refresh
+- [x] T3 FR2–4 staff controls and product transaction
+- [x] T4 Integrated verification, review, operations and rollout boundaries

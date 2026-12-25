@@ -1,4 +1,6 @@
 'use client';
+import { identity, LivePicker } from './live-picker';
+import { retailKind, type LiveItem } from '@card/contracts';
 import { CardPicker } from './card-picker';
 import { useState } from 'react';
 import { Check } from 'lucide-react';
@@ -46,6 +48,7 @@ export function SkuFields({
   variant?: boolean;
   virtual?: boolean;
 }) {
+  const [linked, link] = useState<LiveItem>();
   const [name, setName] = useState(item?.name ?? '');
   const [collection, setCollection] = useState(item?.collection ?? '');
   const [edition, setEdition] = useState('Standard');
@@ -53,7 +56,33 @@ export function SkuFields({
   const [kind, setKind] = useState<Kind>(virtual ? 'bundle' : item?.kind || 'pack');
   return (
     <>
-      {!item && !virtual && (
+      {!item &&
+        !virtual &&
+        (linked ? (
+          <div className="cardLookup">
+            <b>
+              Link on save · {linked.code} · ID {linked.p} · {linked.finish}
+            </b>
+            <small>SKU and selling price stay under your control.</small>
+            <input type="hidden" name="reference" value={JSON.stringify(identity(linked))} />
+            <button type="button" className="button" onClick={() => link(undefined)}>
+              Remove selection
+            </button>
+          </div>
+        ) : (
+          <LivePicker
+            select={(row) => {
+              const type = retailKind(row);
+              if (!type) return;
+              link(row);
+              setName(row.name);
+              setCollection(row.code);
+              setEdition(row.finish);
+              setKind(type);
+            }}
+          />
+        ))}
+      {!item && !virtual && !linked && process.env.NEXT_PUBLIC_CARD_LOGIN !== 'email' && (
         <CardPicker
           apply={(pack) => {
             setName(pack.name);
@@ -93,7 +122,14 @@ export function SkuFields({
         {!item && !virtual ? (
           <label>
             Product type
-            <Select name="kind" value={kind} onChange={(e) => setKind(e.target.value as Kind)}>
+            <Select
+              name="kind"
+              value={kind}
+              onChange={(e) => {
+                link(undefined);
+                setKind(e.target.value as Kind);
+              }}
+            >
               {physicalKinds.map((k) => (
                 <option key={k} value={k}>
                   {kindLabels[k]}

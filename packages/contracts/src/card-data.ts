@@ -37,3 +37,50 @@ export const cardPage = z
   .refine(({ products }) => new Set(products.map((p) => p.id)).size === products.length);
 export type CardPage = z.infer<typeof cardPage>;
 export type CardPack = Extract<CardPage['products'][number], { kind: 'sealed' }>;
+
+const positiveId = z.int().positive().max(2147483647);
+const text = z
+  .string()
+  .min(1)
+  .max(180)
+  .regex(/^[^\p{Cc}]+$/u);
+export const liveKey = z.strictObject({ g: positiveId, p: positiveId, finish: text.max(48) });
+export const liveItem = liveKey.extend({
+  name: text,
+  code: text.max(64),
+  number: text.nullable(),
+  kind: z.enum(['sealed', 'printing']),
+  cents: z.int().nonnegative().max(2147483647).nullable(),
+  bps: z.int().min(-10000).max(2147483647).nullable(),
+});
+export type LiveKey = z.infer<typeof liveKey>;
+export type LiveItem = z.infer<typeof liveItem>;
+export type MarketPage = {
+  stamp: string | null;
+  stale: boolean;
+  items: LiveItem[];
+  more: boolean;
+  total: number;
+};
+export function retailKind(item: LiveItem) {
+  if (item.kind !== 'sealed' || item.name.length > 90) return null;
+  // A display, mixed listing or multiple pack must never become one unit.
+  const title = item.name.replace(/\bBooster (Box Case|Box|Pack)$/i, '');
+  if (
+    !title.trim() ||
+    /(?:\d\s*[x×]|[x×]\s*\d|\b\d+\s*[-:]?\s*$|\b(?:pair|triple|double|multiple|multi|two|three|four|five|six|ten)\b)/i.test(
+      title,
+    )
+  )
+    return null;
+  if (
+    /[+&\/\[\]]|\b(?:or|and|deck|bundle|display|case|box|pack|packs|booster|lot|set of|x\d+)\b/i.test(
+      title,
+    )
+  )
+    return null;
+  if (/\bBooster Box Case$/i.test(item.name)) return 'case';
+  if (/\bBooster Box$/i.test(item.name)) return 'box';
+  if (/\bBooster Pack$/i.test(item.name)) return 'pack';
+  return null;
+}

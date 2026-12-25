@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -33,6 +34,7 @@ const db = await startDatabase({ ephemeral });
 const env = {
   ...process.env,
   CARD_LOCAL: 'synthetic',
+  ...(mode === 'e2e' ? { CARD_CATALOG_SYNC: randomBytes(32).toString('hex') } : {}),
   CARD_SOCKET: db.socket,
   CARD_PORT: String(port),
   CARD_URL: 'http://127.0.0.1:' + port,

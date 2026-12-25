@@ -1820,3 +1820,11 @@ td.skuCol {
   font-variant-numeric: tabular-nums;
   font-size: 13px;
 }
+.marketQuote {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.cardLookup .actions {
+  flex-wrap: wrap;
+}

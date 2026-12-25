@@ -1,0 +1,1 @@
+- [x] Requirements cover access, tuple identity, missing and stale data, explicit selection, outage continuity and export. No customer channel activation or singles inventory.

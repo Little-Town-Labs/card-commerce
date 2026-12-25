@@ -18,6 +18,7 @@ import {
   X,
 } from 'lucide-react';
 import { can, findSku, kindLabels, matches, type Sku } from '@card/contracts';
+import { SkuReference } from './live-picker';
 import { ArtTile } from './art';
 import { count, Dialog, Empty, field, Form, Heading, usd, useStore } from './ui';
 
@@ -52,7 +53,11 @@ export function ProductEditor({ item, variant = false }: { item?: Sku; variant?:
             return mutate('/skus/' + item.id, details, { method: 'PATCH', message: 'Product updated' });
           return mutate(
             '/products',
-            { ...details, kind: field(form, 'kind') },
+            {
+              ...details,
+              kind: field(form, 'kind'),
+              ...(form.has('reference') ? { reference: JSON.parse(field(form, 'reference')) } : {}),
+            },
             { message: 'Product added' },
           );
         }}
@@ -115,6 +120,9 @@ export function ItemDetail({ id }: { id: string }) {
             </>
           )}
         </div>
+        {can(role, 'catalog') && ['pack', 'box', 'case'].includes(item.kind) && (
+          <SkuReference item={item} key={item.id} />
+        )}
         <OfferDetails item={item} />
         {other.length > 0 && (
           <div>

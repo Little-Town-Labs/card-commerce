@@ -1,5 +1,7 @@
 import { references } from './card-data.js';
-import { Get, Body, Controller, Param, Patch, Post, Req } from '@nestjs/common';
+import { market, searchInput, linked, changeLink, linkChange } from './live-catalog.js';
+import { liveKey } from '@card/contracts';
+import { Query, Get, Body, Controller, Param, Patch, Post, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { sql } from 'drizzle-orm';
 import type { z } from 'zod';
@@ -92,11 +94,33 @@ export class Catalog {
       fail(503, 'Card Data unavailable. Enter product details manually.');
     }
   }
+  @Get('card-data/live')
+  live(@Req() req: Request, @Query() query: unknown) {
+    return this.db.asMember(
+      cookie(req),
+      'catalog',
+      (ctx) => market(ctx, searchInput.parse(query)),
+      false,
+    );
+  }
+  @Get('skus/:id/reference')
+  lookup(@Req() req: Request, @Param('id') key: string) {
+    return this.db.asMember(cookie(req), 'catalog', (ctx) => linked(ctx, id.parse(key)), false);
+  }
+  @Post('skus/:id/reference')
+  link(@Req() req: Request, @Param('id') key: string, @Body() body: unknown) {
+    return this.db.asMember(cookie(req), 'catalog', (ctx) =>
+      changeLink(ctx, id.parse(key), linkChange.parse(body)),
+    );
+  }
   @Post('products')
   create(@Req() req: Request, @Body() body: unknown) {
-    return this.db.asMember(cookie(req), 'catalog', (ctx) =>
-      createProduct(ctx, productInput.parse(body)),
-    );
+    return this.db.asMember(cookie(req), 'catalog', async (ctx) => {
+      const { reference, ...input } = productInput.extend({ reference: liveKey.optional() }).parse(body);
+      const created = await createProduct(ctx, input);
+      if (reference) await changeLink(ctx, created.id, { action: 'attach', key: reference });
+      return created;
+    });
   }
   @Post('products/:id/variants')
   variant(@Req() req: Request, @Param('id') key: string, @Body() body: unknown) {

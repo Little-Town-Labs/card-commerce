@@ -146,8 +146,8 @@ existing Neon test installation. Skip initialization for an existing store.
 
 3. From the **original checkout** generate the installation SQL and inspect
    it before applying. Check the database, project ID and UUID. The original
-   migrations remain unchanged. The generator checks all 18 file digests and
-   applies 13 schema files, omitting the demo role statement and five
+   migrations remain unchanged. The generator checks all 19 file digests and
+   applies 14 schema files, omitting the demo role statement and five
    fixture files. The [preconditions](../scripts/preview/before.sql) and
    [lookup roles](../scripts/preview/after.sql) are part of the same
    transaction. The installer requires the four standard namespaces of
@@ -321,3 +321,34 @@ leave manual entry available. No fallback to a different source during outages.
 Run pnpm verify and pnpm preview:verify with no provider variables. Test access
 denials and the product picker before assigning a hosted build. Roll back to the
 previous protected build if needed. No database migration is involved.
+
+## Live One Piece pilot
+
+Use Inventory → Add product → Search live One Piece catalog. The signed-in
+pilot replaces the synthetic picker above with this staff-only search.
+Catalog staff can link a supported sealed unit at creation or from product
+details. Selecting a product copies its name, set code, type and finish.
+Staff verify the configuration and set the SKU, barcode, price and palette.
+Removing a selection leaves editable fields intact. Singles and mixed products
+are research-only. Product details refresh the dated USD reference. Missing
+products keep their identity and stale prices are hidden after 48 hours.
+Links never reprice, reserve or sell inventory. They are part of the owner export.
+
+Migration 023 is additive on the existing 020.1 pilot baseline. Review and apply
+only db/023-card-data.sql in one transaction as card_install on card_preview.
+Verify forced row security on card_links and schema grants. Keep the installation
+binding unchanged for compatibility with the previous build. No new app
+credentials for Neon. Fresh installations use the updated migration manifest.
+
+The server-only production secret CARD_CATALOG_SYNC authenticates one POST
+route /api/card-data/sync. Use a random 32-byte value encoded as lowercase
+hex. No browser origin, cookies, redirect, credential logging or public client
+variable. Aegis pushes only the current approved fields. Catalog staff query a
+paged mirror in Neon, never the source host. Reject duplicate identities, older
+or conflicting snapshots and unexpected size changes. Only the current snapshot
+is stored, separate from the retailer-scoped links. No source artwork or
+historical series are included. This is for private evaluation only.
+
+To pause, disable the publisher timer and leave the last good snapshot intact.
+For rollback promote the previous protected build and preserve the additive
+tables. A later deployment can resume against the retained links.

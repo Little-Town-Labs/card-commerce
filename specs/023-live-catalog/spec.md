@@ -1,0 +1,7 @@
+# Phase 9 · Private catalog and durable retailer links
+FR1 Research live One Piece products, including distinct finishes and unnumbered cards, with the Aegis source timestamp, USD quote and 7-day direction. Suppress stale, invalid, zero and missing quotes. Keep artwork and raw history on Aegis.
+FR2 Copy an explicitly chosen, supported sealed configuration into Add product. Keep staff price, stock identifier, barcode and original illustration independent. Singles and ambiguous products remain research only under the pilot constitution.
+FR3 Save the exact category 68 group, product and finish with the SKU in one transaction. Allow catalog staff to associate existing compatible SKUs and review or explicitly remove the reference. Tenant isolation, owner export and audited changes. No silent relinking.
+FR4 Reopen a linked reference against the current publication without changing sale price or stock. Preserve manual entry and checkout during outages. No channel changes or customer publication.
+
+Approved rollout: outbound machine HTTPS from Aegis with new secret to the invite-only pilot. Neon receives only group, product, finish, number, name, set code, type, cents, weekly basis points and timestamp. Staff need no Tailscale. Private evaluation only. Owner approved production-target pilot secret, main publication and test database migration. Never transmit live data to Git or expose the source route.
