@@ -1,0 +1,3 @@
+- [x] T1 FR1,3 enlarged artwork and dismissal
+- [x] T2 FR2,3 comparison with exact identity after T1
+- [x] T3 FR1–3 desktop and phone regression checks and review after T2

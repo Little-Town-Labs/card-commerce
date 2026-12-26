@@ -1,0 +1,1 @@
+- [x] Inspect and compare without writing. Existing tenant checks, source URL validation and price ownership stay in force. Staff acceptance and deployment remain separate.

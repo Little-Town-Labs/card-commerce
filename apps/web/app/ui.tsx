@@ -142,15 +142,18 @@ export function Dialog({
   subtitle,
   children,
   wide = false,
+  onDismiss,
 }: {
   title: string;
   subtitle?: string;
   children: ReactNode;
   wide?: boolean;
+  onDismiss?: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null),
     titleId = useId();
-  const { close } = useStore();
+  const { close: closeWorkspace } = useStore();
+  const close = onDismiss ?? closeWorkspace;
   useEffect(() => {
     const el = ref.current!;
     el.showModal();
@@ -162,6 +165,7 @@ export function Dialog({
       aria-labelledby={titleId}
       className={wide ? 'wide' : ''}
       onCancel={(e) => {
+        e.stopPropagation();
         e.preventDefault();
         close();
       }}

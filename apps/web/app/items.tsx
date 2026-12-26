@@ -1,7 +1,7 @@
 'use client';
 import { StaffArt } from './staff-art';
 import { type StaffImage } from '@card/contracts';
-import { identity, LivePicker } from './live-picker';
+import { identity, LivePicker, PreviewArt } from './live-picker';
 import { retailKind, type LiveItem } from '@card/contracts';
 import { CardPicker } from './card-picker';
 import { useState } from 'react';
@@ -75,7 +75,7 @@ export function SkuFields({
         !virtual &&
         (linked ? (
           <div className="cardLookup">
-            <StaffArt image={linked} name={linked.name} size={112} />
+            <PreviewArt item={linked} size={112} />
             <b>
               Link on save · {linked.code} · ID {linked.p} · {linked.finish}
             </b>

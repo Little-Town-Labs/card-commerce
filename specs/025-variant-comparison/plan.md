@@ -1,0 +1,1 @@
+Reuse LivePicker and StaffArt with a local dialog dismissal handler and in-memory selection scoped to the picker, workspace and publication. Use the same validated 200px URLs, referrer policy and stale quote handling. Reuse the staff dialog keyboard pattern. Keep two columns at phone width with wrapping text.

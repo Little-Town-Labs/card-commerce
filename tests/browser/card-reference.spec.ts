@@ -6,7 +6,7 @@ test('link an exact sealed reference, reopen and unlink without changing price',
   request,
 }) => {
   const imageUrl = 'https://tcgplayer-cdn.tcgplayer.com/product/17_200w.jpg';
-  await page.route(imageUrl, async (route) => {
+  await page.route(/product\/1[78]_200w/, async (route) => {
     expect(route.request().headers().referer).toBeUndefined();
     await route.fulfill({
       contentType: 'image/svg+xml',
@@ -20,6 +20,30 @@ test('link an exact sealed reference, reopen and unlink without changing price',
       category: 68,
       stamp: new Date().toISOString(),
       items: [
+        ...['Foil', 'Normal'].map((finish) => ({
+          imageUrl: imageUrl.replace('17_', '18_'),
+          g: 22,
+          p: 18,
+          finish,
+          kind: 'printing',
+          code: 'OP12',
+          name: 'Horizon',
+          number: 'OP12-009',
+          cents: finish === 'Foil' ? 2125 : 100,
+          bps: 100,
+        })),
+        {
+          imageUrl: null,
+          g: 22,
+          p: 19,
+          finish: 'Special',
+          kind: 'printing',
+          code: 'OP12',
+          name: 'Missing',
+          number: null,
+          cents: null,
+          bps: null,
+        },
         {
           imageUrl,
           g: 22,
@@ -42,7 +66,43 @@ test('link an exact sealed reference, reopen and unlink without changing price',
   await page.getByLabel('Price (USD)').fill('26.55');
   await page.getByLabel('SKU', { exact: true }).fill('BOX-TEST');
   await button(page, 'Search live One Piece catalog').click();
-  await page.getByLabel('Search live catalog').fill('Sunrise OP12');
+  const query = page.getByLabel('Search live catalog');
+  await query.fill('Horizon Foil');
+  const preview = page.getByRole('button', { name: /Preview artwork/ }).first();
+  await preview.click();
+  const enlarged = page.getByRole('dialog', { name: 'Artwork preview' });
+  await expect(enlarged).toContainText('OP12-009');
+  await expect(enlarged.locator('img')).toHaveJSProperty('naturalWidth', 80);
+  await page.keyboard.press('Escape');
+  await expect(enlarged).toHaveCount(0);
+  await expect(query).toHaveValue('Horizon Foil');
+  await button(page, 'Compare').click();
+  await expect(button(page, 'Selected')).toHaveCount(1);
+  await query.fill('Horizon Normal');
+  await button(page, 'Compare now').click();
+  const pair = page.getByRole('dialog', { name: 'Compare variants' });
+  const cards = pair.locator('section');
+  await expect(cards).toHaveCount(2);
+  await expect(cards.first()).toContainText('Foil');
+  await expect(cards.first()).toContainText('$21.25');
+  await expect(cards.last()).toContainText('Normal');
+  await expect(cards.last()).toContainText('$1.00');
+  expect(
+    await cards.evaluateAll((nodes) => {
+      const [a, b] = nodes.map((n) => n.getBoundingClientRect());
+      return !!a && !!b && a.top === b.top && a.right <= b.left && b.right <= innerWidth;
+    }),
+  ).toBe(true);
+  await pair.getByRole('button', { name: 'Close', exact: true }).click();
+  await query.fill('Missing');
+  await button(page, 'Compare now').click();
+  await expect(pair).toContainText('Artwork unavailable');
+  await expect(pair).toContainText('Price unavailable');
+  await page.keyboard.press('Escape');
+  await button(page, 'Clear').click();
+  await expect(button(page, 'Compare')).toBeVisible();
+  await expect(page.getByLabel('Price (USD)')).toHaveValue('26.55');
+  await query.fill('Sunrise OP12');
   const art = dialog(page).locator('img.staffArt').first();
   await expect(art).toHaveAttribute('src', imageUrl);
   await expect.poll(() => art.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(80);
@@ -65,6 +125,7 @@ test('link an exact sealed reference, reopen and unlink without changing price',
   await expect(dialog(page).locator('img.staffArt')).toHaveCount(0);
   await page.route(imageUrl, (route) => route.abort());
   await button(page, 'Search live One Piece catalog').click();
+  await query.fill('Sunrise OP12');
   await expect(button(page, 'Choose Booster box')).toBeVisible();
   await expect(dialog(page).locator('img.staffArt')).toHaveCount(0);
   await expect(dialog(page)).toContainText('$26.55');
