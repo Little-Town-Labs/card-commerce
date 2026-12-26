@@ -1,0 +1,9 @@
+Reuse the reports controller, request context, exact single links and staff artwork. Serve only a location's active single positions, compact trends and portfolio series. Load printing comparisons on demand. Use a repeatable read, bounded time ranges, validated filters and string-encoded totals. The chart compares today's basket at observed prices to known current cost. Show cost comparison only with complete coverage. A location change remounts the view. Use responsive SVG charts and an accessible data table.
+
+The 027 migration seeds the current mirror if eligible. On a new accepted snapshot, replace its UTC day, drop dates before the 90-day window and insert positive printing quotes under the publication transaction and lock. A replay has no effect. During an outage cleanup waits for publication and charts remain bounded. Do not interpolate missed days. Require installation revision 027.1 for the new build. Existing hosted revision 026.1 stays unchanged.
+
+## How to use the views
+
+Open Insights → Valuation as an owner or manager. Select a location, set or condition. A total opens the SKUs contributing to it. The warnings filter to missing prices or costs. Choose a row to inspect the printing and compare its daily per-copy price with the current unit cost and store price. Return with Inventory valuation. The time range and filters carry over.
+
+The history values today's priced copies at past quotes. A stock receipt changes the basket across the chart. This view does not reconstruct historical balances, realized profit or posted accounting costs. Prices are shared across language and condition for the same source printing and finish. A missing quote excludes that copy from market value and estimated gain. Unknown cost excludes it from cost and gain. Recorded zero cost counts.

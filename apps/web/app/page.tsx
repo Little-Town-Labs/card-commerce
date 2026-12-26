@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ChartNoAxesCombined,
+  ChartPie,
   FileInput,
   ClipboardCheck,
   ListChecks,
@@ -27,6 +28,7 @@ import {
 } from 'lucide-react';
 import { can, type Workspace } from '@card/contracts';
 import { Reports } from './reporting';
+import { MarketValuation } from './market-valuation';
 import { ImportsView } from './imports';
 import { PilotView } from './pilot';
 import { SetupView } from './onboarding';
@@ -89,6 +91,7 @@ const pages = [
   { name: 'Orders', icon: ReceiptText, group: 'Sales' },
   { name: 'Marketplaces', icon: Globe2, group: 'Sales' },
   { name: 'Storefront', icon: Shop, group: 'Sales' },
+  { name: 'Valuation', icon: ChartPie, group: 'Insights' },
   { name: 'Reports', icon: ChartNoAxesCombined, group: 'Insights' },
   { name: 'Pilot', icon: ClipboardCheck, group: 'Insights' },
   { name: 'Setup', icon: ListChecks, group: 'Administration' },
@@ -275,6 +278,7 @@ export default function PageView() {
     (p) =>
       (p.name !== 'Storefront' || can(member.role, 'settings')) &&
       (p.name !== 'Marketplaces' || can(member.role, 'channels')) &&
+      (p.name !== 'Valuation' || can(member.role, 'reports')) &&
       (p.name !== 'Reports' || can(member.role, 'reports')) &&
       (p.name !== 'Imports' || can(member.role, 'settings')) &&
       (p.name !== 'Pilot' || can(member.role, 'settings')) &&
@@ -404,6 +408,7 @@ export default function PageView() {
             {page === 'Marketplaces' && can(member.role, 'channels') && (
               <Markets key={data.locationId} />
             )}
+            {page === 'Valuation' && can(member.role, 'reports') && <MarketValuation />}
             {page === 'Reports' && can(member.role, 'reports') && <Reports key={data.locationId} />}
             {page === 'Imports' && can(member.role, 'settings') && <ImportsView key={data.locationId} />}
             {page === 'Pilot' && can(member.role, 'settings') && <PilotView key={data.locationId} />}

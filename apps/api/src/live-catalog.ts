@@ -85,6 +85,12 @@ async function publish(db: Db, body: unknown, hosted: boolean) {
       await tx.execute(sql`DELETE FROM card_reference.items`);
       await tx.execute(sql`INSERT INTO card_reference.items
        SELECT * FROM jsonb_to_recordset(${json}::jsonb) AS r(g int,p int,finish text,name text,code text,number text,kind text,cents int,bps int,"imageUrl" text)`);
+      // Publish the last accepted observation of each UTC day atomically with the mirror.
+      const day = new Date(stamp).toISOString().slice(0, 10);
+      await tx.execute(sql`DELETE FROM card_reference.daily_prices
+        WHERE day <= ${day}::date - 90 OR day = ${day}::date`);
+      await tx.execute(sql`INSERT INTO card_reference.daily_prices
+        SELECT ${day}::date,g,p,finish,cents FROM card_reference.items WHERE kind='printing' AND cents>0`);
       await tx.execute(sql`INSERT INTO card_reference.publication(stamp,digest,total,version)
        VALUES(${stamp},${digest},${items.length},${version}) ON CONFLICT(singleton) DO UPDATE SET stamp=excluded.stamp,digest=excluded.digest,total=excluded.total,version=excluded.version`);
     }

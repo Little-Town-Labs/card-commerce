@@ -1,0 +1,460 @@
+.valView {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.valView small,
+.valView p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.valView .heading .actions {
+  flex-wrap: wrap;
+}
+.valView .heading select {
+  min-width: 124px;
+}
+.valMetrics,
+.valGrid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.valMetrics > .card {
+  display: grid;
+  text-align: left;
+  padding: 20px;
+  gap: 8px;
+  justify-content: stretch;
+}
+.valMetrics button:hover,
+.valMetrics button[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 1px 4px #c14b2212;
+}
+.valMetrics span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #485164;
+}
+.valMetrics svg {
+  color: #7653dd;
+  background: #f0edff;
+  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+}
+.valMetrics > :nth-child(2) svg {
+  color: #187e61;
+  background: #e4f8ee;
+}
+.valMetrics > :nth-child(3) svg {
+  color: #c07100;
+  background: #fff1da;
+}
+.valMetrics > :nth-child(4) svg {
+  color: var(--accent-ink);
+  background: var(--tint);
+}
+.valMetrics strong,
+.valPrice strong {
+  font-size: clamp(21px, 2vw, 32px);
+  letter-spacing: -0.05em;
+}
+.valUp {
+  color: var(--green);
+}
+.valLoss {
+  color: #bf392e;
+}
+.valGrid {
+  grid-template-columns: minmax(0, 1.7fr) minmax(285px, 1fr);
+}
+.valGrid.valDetail {
+  grid-template-columns: minmax(235px, 0.82fr) minmax(0, 2fr);
+}
+.valGrid .card,
+.valOthers {
+  padding: 22px;
+}
+.valBar,
+.valDates,
+.valLegend,
+.valDaily > div,
+.valPrice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.valBar {
+  margin-bottom: 10px;
+}
+.valRanges {
+  background: var(--soft);
+  border-radius: 9px;
+  display: flex;
+  padding: 3px;
+}
+.valRanges button {
+  border-radius: 7px;
+  min-height: 32px;
+  padding: 4px 13px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.valRanges [aria-pressed='true'] {
+  background: #fff;
+  color: var(--accent-ink);
+  box-shadow: 0 1px 4px #23303c21;
+}
+.valPlot {
+  position: relative;
+  margin: 26px 10px 10px 62px;
+  height: 200px;
+  cursor: crosshair;
+}
+.valPlot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.valAxis {
+  position: absolute;
+  right: calc(100% + 9px);
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+.valPlot i {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 9px;
+  height: 9px;
+  background: #079468;
+  border-radius: 50%;
+  border: 1px solid white;
+}
+.valCursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid #526680;
+  pointer-events: none;
+}
+.valCursor span {
+  position: absolute;
+  top: 12%;
+  white-space: nowrap;
+  font-size: 12px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: white;
+}
+.valDates {
+  margin-left: 60px;
+}
+.valLegend {
+  font-size: 12px;
+  justify-content: center;
+  gap: 16px;
+  margin: 14px 0;
+}
+.valLegend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border-color: #079468;
+}
+.valLegend span:before {
+  content: '';
+  width: 18px;
+  border-top: 2px dashed;
+  border-color: inherit;
+}
+.valLegend span:first-child:before {
+  border-top-style: solid;
+}
+.valChart details {
+  font-size: 12px;
+  color: var(--muted);
+}
+.valDaily {
+  max-height: 160px;
+  overflow: auto;
+  padding: 6px 10px 0 0;
+  line-height: 2;
+}
+.valNoChart {
+  display: grid;
+  place-items: center;
+  min-height: 210px;
+  color: var(--muted);
+  text-align: center;
+}
+.valMix {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 22px;
+  min-height: 85%;
+  margin-top: 14px;
+}
+.valRing {
+  width: min(170px, 100%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.valRing div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background: white;
+  border-radius: 50%;
+  width: 72%;
+  aspect-ratio: 1;
+}
+.valRing b {
+  font-size: 24px;
+}
+.valMix > div:last-child {
+  flex: 1;
+  min-width: 126px;
+}
+.valMix button {
+  width: 100%;
+  padding: 9px 0;
+  justify-content: start;
+  border-bottom: 1px solid var(--line);
+}
+.valMix button:not(:disabled):hover {
+  color: var(--accent-ink);
+}
+.valMix i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+.valMix button b {
+  margin-left: auto;
+}
+.valAlert {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  background: #fff8ed;
+  border: 1px solid #f6d2a1;
+  color: #9c450e;
+  border-radius: 10px;
+  flex-wrap: wrap;
+}
+.valAlert button {
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.valTable {
+  padding: 18px 0;
+}
+.valTable .valBar {
+  padding: 0 20px;
+}
+.valTable form {
+  display: flex;
+  gap: 6px;
+  max-width: 100%;
+}
+.valTable input {
+  min-width: 0;
+}
+.valRow {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 2.7fr) 0.65fr 0.85fr 0.75fr 0.8fr 16px;
+  gap: 10px;
+  padding: 11px 20px;
+  text-align: left;
+  align-items: center;
+  border-top: 1px solid var(--line);
+}
+.valRow:hover {
+  background: var(--bg);
+}
+.valLabels {
+  background: var(--bg);
+  font-size: 12px;
+  color: var(--muted);
+}
+.valName {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.valName img {
+  height: 58px;
+  width: 42px;
+}
+.valName small,
+.valOthers small {
+  display: block;
+  font-weight: 400;
+}
+.valRow > span:nth-child(2) small {
+  display: none;
+}
+.valSpark {
+  width: 100%;
+  max-width: 101px;
+  height: 33px;
+}
+.valBack {
+  justify-self: start;
+}
+.valIdentity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+}
+.valIdentity img {
+  width: 100%;
+  height: 292px;
+  background: transparent;
+}
+.valResearch .valChart.card {
+  box-shadow: none;
+  border: 0;
+  padding: 0;
+}
+.valPrice {
+  justify-content: flex-start;
+  margin-bottom: 10px;
+}
+.valOthers > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 295px), 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+.valOthers > div > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--line);
+  padding: 12px;
+  border-radius: 10px;
+}
+.valOthers .valSpark {
+  width: 20%;
+  margin-left: auto;
+}
+@media (max-width: 1120px) {
+  .valMetrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .valMetrics > .card {
+    padding: 14px;
+  }
+  .valGrid,
+  .valGrid.valDetail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .valMix {
+    min-height: auto;
+  }
+  .valMix > div:last-child {
+    max-width: 380px;
+  }
+}
+@media (max-width: 720px) {
+  .valView {
+    gap: 14px;
+  }
+  .valMetrics {
+    gap: 9px;
+  }
+  .valMetrics > .card {
+    padding: 12px;
+  }
+  .valMetrics span,
+  .valView small {
+    font-size: 12px;
+  }
+  .valMetrics svg {
+    display: none;
+  }
+  .valGrid .card,
+  .valOthers {
+    padding: 15px;
+  }
+  .valPlot {
+    height: 164px;
+    margin-left: 50px;
+  }
+  .valDates {
+    margin-left: 48px;
+  }
+  .valTable .valBar {
+    padding: 0 13px;
+  }
+  .valRow {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+    padding: 14px;
+  }
+  .valName {
+    grid-column: 1/-1;
+  }
+  .valRow > span:nth-child(2) small {
+    display: inline;
+  }
+  .valLabels,
+  .valRow > svg,
+  .valRow > .valSpark {
+    display: none;
+  }
+  .valRow > b,
+  .valRow > span:nth-child(4) {
+    text-align: right;
+  }
+  .valRow > span:nth-child(3) {
+    text-align: center;
+  }
+  .valTable form {
+    width: 100%;
+  }
+  .valView .heading .actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .valView .heading select {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .valView .heading .select {
+    min-width: 0;
+  }
+  .valRanges button {
+    padding: 3px 9px;
+  }
+}
+.valTable {
+  scroll-margin-top: 82px;
+}

@@ -42,9 +42,11 @@ export async function boundaries(h, db, env) {
   await h.start();
   assert.equal((await call('health')).status, 200);
   // A warm instance must reject the prior inventory boundary.
+  await db.installer.query("UPDATE preview.installation SET revision='026.1'");
+  assert.equal((await call('health')).status, 503, 'pre-history revision');
   await db.installer.query("UPDATE preview.installation SET revision='020.1'");
   assert.equal((await call('health')).status, 503, 'pre-singles revision');
-  await db.installer.query("UPDATE preview.installation SET revision='026.1'");
+  await db.installer.query("UPDATE preview.installation SET revision='027.1'");
   assert.equal((await call('health')).status, 200);
   // A warm instance must notice permission drift.
   await db.admin.query('GRANT card_routing TO card_app');

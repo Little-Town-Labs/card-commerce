@@ -284,3 +284,42 @@ test('private singles keep a tenant-specific physical identity through receiving
     { locationId, skuId: sealed, balance: 11, ledger: 1 },
   ]);
 });
+
+test('daily prices roll by UTC publication day, ignore sealed and replace same-day corrections', async () => {
+  const time = Date.now() + 10000;
+  const day = new Date(time).toISOString().slice(0, 10);
+  await fixtureEdit(
+    `INSERT INTO card_reference.daily_prices VALUES ($1::date-90,777,701,'Normal',1),($1::date-89,777,701,'Normal',2)`,
+    [day],
+  );
+  const publish = (delta: number, cents: number) =>
+    post({
+      ...initial,
+      version: 2,
+      stamp: new Date(time + delta).toISOString(),
+      items: [
+        { ...pack, imageUrl: null },
+        { ...pack, p: 702, imageUrl: null, kind: 'printing', cents },
+        { ...pack, p: 703, imageUrl: null, kind: 'printing', cents: null },
+        { ...pack, p: 704, imageUrl: null },
+        { ...pack, p: 705, imageUrl: null },
+      ],
+    });
+  const delta = new Date(time + 1).toISOString().startsWith(day) ? 1 : -1;
+  for (const [d, c] of [
+    [Math.min(0, delta), 110],
+    [Math.max(0, delta), 120],
+    [Math.max(0, delta), 120],
+  ] as const)
+    assert.equal((await publish(d, c)).status, 200);
+  assert.equal((await publish(Math.min(0, delta), 500)).status, 409);
+  await fixtureEdit(
+    `DO $$ BEGIN
+ IF (SELECT count(*) FROM card_reference.daily_prices WHERE g=777)<>1 OR
+ NOT EXISTS(SELECT FROM card_reference.daily_prices WHERE g=777 AND cents=2) OR
+ (SELECT count(*) FROM card_reference.daily_prices WHERE day='${day}'::date)<>1 OR
+ NOT EXISTS(SELECT FROM card_reference.daily_prices WHERE day='${day}'::date AND p=702 AND cents=120)
+ THEN RAISE EXCEPTION 'daily snapshot mismatch'; END IF; END $$`,
+    [],
+  );
+});

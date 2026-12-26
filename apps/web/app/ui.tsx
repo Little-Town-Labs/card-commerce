@@ -17,6 +17,7 @@ export type Page =
   | 'Pilot'
   | 'Imports'
   | 'Reports'
+  | 'Valuation'
   | 'Marketplaces'
   | 'Pricing'
   | 'Inventory'

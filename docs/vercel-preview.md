@@ -391,3 +391,23 @@ fences previous builds even on warm connections. Older
 readers lack the private inventory restrictions. If recovery is required after
 creating singles, pause access and use a compatible build that retains these
 restrictions and all ledger entries.
+
+## Stage 4A private valuation
+
+Owners and managers use Insights → Valuation. The chart reprices today's on-hand
+singles using past quotes for the same group, product and finish. It does not
+reconstruct prior stock counts. Gain requires both a known cost and a current
+quote. Language and condition do not change the quote.
+
+For the approved private pilot, verify the installation at 026.1 and the
+recovery window. As card_install apply 027 once. Load only positive daily
+printing quotes from the same published Aegis catalog for the 90 UTC days
+ending on the mirror date. Verify every latest key and price, date coverage,
+row counts and exact totals before committing. Serialize against publication.
+No publisher change on Aegis is needed. Keep historical rows out of Git.
+
+At promotion, verify the deployment SHA and change the matching installation
+to 027.1 under lock. Earlier readers fail closed. For recovery restore the
+previous singles-compatible deployment and 026.1 together, preserving stock
+and history. Reconcile any intervening publications before retrying. Do not
+restore a pre-singles reader. Pruning occurs on successful publication.

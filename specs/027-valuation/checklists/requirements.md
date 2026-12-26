@@ -1,0 +1,3 @@
+- [x] Read-only, staff only. No new provider, customer display, or price decisions.
+- [x] Compare fixed current quantities with dated reference prices. Missing observations are never zero.
+- [x] Synthetic fixtures for verification. Deployment and historical sharing remain separate.

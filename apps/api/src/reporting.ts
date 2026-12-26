@@ -1,3 +1,4 @@
+import { readMarketValue } from './market-value.js';
 import { Body, Controller, Get, Post, Query, Req } from '@nestjs/common';
 import { ownerExport } from './export.js';
 import { reportInput } from '@card/contracts';
@@ -14,6 +15,10 @@ export class Reporting {
     // Only the App Router endpoint may serve a hosted export.
     if (this.db.preview) fail(404, 'Record not found.');
     return ownerExport(this.db, cookie(req), body);
+  }
+  @Get('valuation')
+  marketValue(@Req() req: Request, @Query() query: unknown) {
+    return this.db.asMember(cookie(req), 'reports', (ctx) => readMarketValue(ctx, query), false);
   }
   @Get()
   read(@Req() req: Request, @Query() query: unknown) {

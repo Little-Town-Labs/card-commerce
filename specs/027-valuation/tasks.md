@@ -1,0 +1,5 @@
+- [x] T1 FR1–4 Define report contract, calculations and source coverage rules.
+- [x] T2 FR1–4 Add permission-checked location reads and qualify isolation.
+- [x] T3 FR1–3 Build the overview and detail navigation on T1.
+- [x] T4 FR1–4 Exercise desktop, phone, financial accuracy, gaps, private access and regressions. Independent review.
+- [x] T5 FR5 Add locally approved daily price storage and qualify pruning, replay, same-day changes and revision fencing.
