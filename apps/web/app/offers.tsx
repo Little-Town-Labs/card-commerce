@@ -44,7 +44,11 @@ export function BundleEditor() {
         <div className="sectionBar">
           <h3>Components</h3>
           {!picking &&
-            parts.length < Math.min(50, data.items.filter((x) => x.kind !== 'bundle').length) && (
+            parts.length <
+              Math.min(
+                50,
+                data.items.filter((x) => x.kind !== 'bundle' && x.kind !== 'single').length,
+              ) && (
               <button className="link" type="button" onClick={() => setPicking(true)}>
                 <Plus />
                 Add component

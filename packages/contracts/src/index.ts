@@ -1,3 +1,4 @@
+import { cardLanguages, cardConditions, type SingleKey } from './card-data.js';
 import { z } from 'zod';
 
 import { code, id, label } from './identity.js';
@@ -72,6 +73,7 @@ export type Workspace = {
 
 export const physicalKinds = ['pack', 'box', 'case', 'deck', 'sleeves', 'accessory'] as const;
 export const kindLabels = {
+  single: 'One Piece single',
   pack: 'Booster pack',
   box: 'Booster box',
   case: 'Sealed case',
@@ -109,6 +111,7 @@ export type Sku = z.infer<typeof editSkuInput> & {
   id: string;
   productId: string;
   kind: Kind;
+  single?: (SingleKey & { number: string | null }) | null;
   components: Line[];
   opensTo: Line | null;
   onHand: number;
@@ -134,6 +137,9 @@ export function matches(item: Sku, search: string) {
     item.variant,
     item.barcode,
     kindLabels[item.kind],
+    ...(item.single
+      ? [item.single.number, cardLanguages[item.single.language], cardConditions[item.single.condition]]
+      : []),
   ]
     .join(' ')
     .toLowerCase();

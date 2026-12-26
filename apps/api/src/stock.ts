@@ -2,6 +2,7 @@ import { Body, Controller, Get, Param, Post, Req } from '@nestjs/common';
 import { sql } from 'drizzle-orm';
 import type { Request } from 'express';
 import {
+  can,
   basketInput,
   basketLimits,
   demand,
@@ -27,7 +28,8 @@ export async function stockData({ tx, member }: Context, locationId: string) {
     tx,
     sql`SELECT j.id,j.code,j.name,j.delta,j.reason,j.action,j.sku_id AS "skuId",j.member_id AS "memberId",
   j.operation_id AS "operationId",j.created_at AS "createdAt",m.name AS actor FROM movements j
-  JOIN members m ON m.retailer_id=j.retailer_id AND m.id=j.member_id WHERE j.location_id=${locationId} ORDER BY j.id DESC LIMIT 100`,
+  JOIN members m ON m.retailer_id=j.retailer_id AND m.id=j.member_id WHERE j.location_id=${locationId}
+ AND (${can(member.role, 'catalog')} OR NOT EXISTS (SELECT 1 FROM card_links l WHERE l.sku_id=j.sku_id AND l.language IS NOT NULL)) ORDER BY j.id DESC LIMIT 100`,
   );
   return { holds, history };
 }
@@ -64,10 +66,10 @@ export function sku(items: Map<string, Sku>, key: string) {
   if (!item) fail(404, 'Product not found.');
   return item;
 }
-export async function inventory(ctx: Context, locationId: string) {
+export async function inventory(ctx: Context, locationId: string, purpose: 'sale' | 'stock' = 'sale') {
   await location(ctx, locationId);
   const items = await catalogData(ctx, locationId);
-  return new Map(items.map((i) => [i.id, i]));
+  return new Map(items.filter((i) => purpose === 'stock' || i.kind !== 'single').map((i) => [i.id, i]));
 }
 
 export function requireAvailable(item: Sku, quantity: number) {
@@ -123,12 +125,12 @@ export class Stock {
       const input = stockInput.parse(body);
       return once(ctx, req, 'stock', input, async (key) => {
         const { action, skuId, locationId, quantity } = input;
-        const item = sku(await inventory(ctx, locationId), skuId);
+        const item = sku(await inventory(ctx, locationId, 'stock'), skuId);
         if (action === 'transfer') {
           if (input.destinationId === locationId) fail(400, 'Choose a different destination.');
           const from = await location(ctx, locationId);
           const to = await location(ctx, input.destinationId);
-          const destination = sku(await inventory(ctx, to.id), skuId);
+          const destination = sku(await inventory(ctx, to.id, 'stock'), skuId);
           await move(ctx, key, locationId, item, -quantity, action, 'To ' + to.name);
           await move(ctx, key, to.id, destination, quantity, action, 'From ' + from.name);
         } else {
@@ -185,14 +187,17 @@ export class Stock {
     return this.db.asMember(
       cookie(req),
       null,
-      async ({ tx }) => {
+      async ({ tx, member }) => {
         const differences = await rows<Difference>(
           tx,
           sql`WITH totals AS (
      SELECT retailer_id,location_id,sku_id,sum(delta)::int AS ledger FROM movements GROUP BY retailer_id,location_id,sku_id)
     SELECT location_id AS "locationId",sku_id AS "skuId",on_hand AS balance,ledger
      FROM balances FULL OUTER JOIN totals USING(retailer_id,location_id,sku_id)
-     WHERE on_hand IS DISTINCT FROM ledger ORDER BY location_id,sku_id`,
+     WHERE on_hand IS DISTINCT FROM ledger
+       AND (${can(member.role, 'catalog')} OR sku_id NOT IN
+            (SELECT sku_id FROM card_links WHERE language IS NOT NULL))
+     ORDER BY location_id,sku_id`,
         );
         return { differences };
       },

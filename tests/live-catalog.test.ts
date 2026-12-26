@@ -1,8 +1,10 @@
+import { devicePost, proof } from './device-fixture.ts';
+import { draft } from './channel-fixture.ts';
 import { retailKind } from '@card/contracts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
-import { fixture } from './support.ts';
+import { fixture, fixtureEdit, race, stockItem } from './support.ts';
 
 const api = await fixture();
 const secret = randomBytes(32).toString('hex');
@@ -139,4 +141,146 @@ test('ambiguous sealed names are never one stock unit', () => {
   ])
     assert.equal(retailKind({ ...row, name }), null);
   assert.equal(retailKind({ ...row, name: 'Test Booster Box Case' }), 'case');
+});
+
+test('private singles keep a tenant-specific physical identity through receiving and source removal', async () => {
+  const printing = {
+    ...pack,
+    name: 'Sunrise',
+    kind: 'printing',
+    number: 'OP04-007',
+    p: 31,
+    imageUrl: null,
+  };
+  const now = Date.now() + 1000;
+  const items = [
+    printing,
+    { ...printing, finish: 'Foil' },
+    { ...printing, p: 32 },
+    { ...printing, p: 33, number: null, name: 'DON!!' },
+    { ...pack, imageUrl: null },
+  ];
+  const publish = (time: number, rows: typeof items) =>
+    post({ ...initial, version: 2, stamp: new Date(time).toISOString(), items: rows });
+  assert.equal((await publish(now, items)).status, 200);
+  const { owner, locationId } = await api.store();
+  const other = await api.store();
+  const cashier = api.client();
+  await cashier.login('cashier');
+  const route = '/products/single';
+  const reference = { g: 2, p: 31, finish: 'Normal', language: 'EN', condition: 'NM' };
+  const input = { code: 'ONE', art: 'Ocean', priceCents: 750, barcode: null, reference };
+  await cashier.post(route, input, 403);
+  for (const bad of [
+    { condition: undefined },
+    { language: '' },
+    { condition: 'PSA10' },
+    { language: 'Guess' },
+  ])
+    await owner.post(route, { ...input, reference: { ...reference, ...bad } }, 400);
+  for (const bad of [{ p: 14 }, { g: 3 }, { finish: 'Missing' }])
+    await owner.post(route, { ...input, reference: { ...reference, ...bad } }, 409);
+  assert.equal((await owner.workspace()).items.length, 0);
+  const attempts = await race(owner, [
+    [route, input],
+    [route, { ...input, code: 'RACE' }],
+  ]);
+  assert.deepEqual(attempts.map((x) => x.status).sort(), [201, 409]);
+  assert.match(attempts.find((x) => x.status === 409)!.data.message, /Receive additional copies/);
+  const [sku] = (await owner.workspace()).items;
+  assert.deepEqual(sku!.single, { ...reference, number: printing.number });
+  const { id, productId } = sku!;
+  const path = '/skus/' + id + '/reference';
+  await other.owner.get(path, 404);
+  await other.owner.post(route, input);
+  await owner.post(path, { action: 'detach', key: { ...key, p: 31 } }, 409);
+  const variant = { code: 'EDIT', variant: 'Other', art: 'Ocean', priceCents: 500, barcode: null };
+  await owner.post('/products/' + productId + '/variants', variant, 409);
+  const details = { ...variant, name: 'Sunrise', collection: 'OP04' };
+  await owner.patch('/skus/' + id, details, 409);
+  await owner.post('/products', { ...details, kind: 'single' }, 400);
+  for (const [index, copy] of [
+    { p: 32 },
+    { finish: 'Foil' },
+    { language: 'JA' },
+    { condition: 'LP' },
+    { p: 33 },
+  ].entries())
+    await owner.post(route, { ...input, code: 'CARD-' + index, reference: { ...reference, ...copy } });
+  const stock = { locationId, skuId: id };
+  await owner.post('/stock', { ...stock, action: 'receive', quantity: 4 });
+  await owner.post('/stock', { ...stock, action: 'count', quantity: 3, reason: 'Count' });
+  const destinationId = (await owner.post('/locations', { name: 'West' })).id;
+  await owner.post('/stock', { ...stock, action: 'transfer', quantity: 1, destinationId });
+  assert.equal((await owner.workspace(destinationId)).items.find((i) => i.id === id)?.onHand, 1);
+  const invited = api.client();
+  const { code } = await owner.post('/invitations', {
+    name: 'Counter Staff',
+    email: 'single-counter@example.test',
+    role: 'cashier',
+  });
+  await invited.post('/invitations/accept', { code });
+  const restricted = await invited.workspace(locationId);
+  assert.deepEqual(restricted.items, []);
+  assert.deepEqual(restricted.history, []);
+  assert.deepEqual(restricted.counterCents, {});
+  await invited.get(path, 403);
+  const basket = { locationId, items: [{ skuId: id, quantity: 1 }] };
+  for (const endpoint of ['/holds', '/sales']) await owner.post(endpoint, basket, 404);
+  await owner.post('/bundles', { ...details, components: basket.items }, 400);
+  await owner.post('/channels/preview', draft(locationId, id), 404);
+  await devicePost(
+    owner,
+    'open',
+    { locationId, name: 'Front', openingCents: 500, units: basket.items, reader: null },
+    proof(),
+    404,
+  );
+  const box = await stockItem(other.owner, other.locationId, 'BOX', 1, 799, 'box');
+  const otherSingle = (await other.owner.workspace()).items.find((i) => i.kind === 'single')!;
+  await other.owner.post('/packaging', { parentId: box, childId: otherSingle.id, units: 2 }, 400);
+  await owner.post(
+    '/storefront',
+    {
+      locationId,
+      slug: 'private-test',
+      name: 'Test cards',
+      theme: 'forest',
+      headline: 'New cards',
+      shippingCents: 0,
+      skuIds: [id],
+      enabled: true,
+      version: 0,
+    },
+    400,
+  );
+  assert.equal(
+    (
+      await publish(
+        now + 1000,
+        items.map((row) => ({ ...row, p: row.p + 100 })),
+      )
+    ).status,
+    200,
+  );
+  assert.deepEqual((await owner.get(path)).items, []);
+  const final = (await owner.workspace(locationId)).items;
+  assert.equal(final.length, 6);
+  const saved = final.find((i) => i.id === id)!;
+  assert.deepEqual(saved.single, sku!.single);
+  assert.equal(saved.onHand, 2);
+  assert.equal(saved.priceCents, 750);
+  const exported = (await owner.post('/reports/export', {})).datasets.card_references;
+  assert.equal(exported.length, 6);
+  assert.equal(exported.find((x: { sku_id: string }) => x.sku_id === id).condition, 'NM');
+  const sealed = await stockItem(owner, locationId, 'SEALED', 1);
+  await fixtureEdit('UPDATE balances SET on_hand=11 WHERE location_id=$1 AND sku_id IN ($2,$3)', [
+    locationId,
+    id,
+    sealed,
+  ]);
+  assert.equal((await owner.get('/reconciliation')).differences.length, 2);
+  assert.deepEqual((await invited.get('/reconciliation')).differences, [
+    { locationId, skuId: sealed, balance: 11, ledger: 1 },
+  ]);
 });

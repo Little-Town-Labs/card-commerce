@@ -4,6 +4,7 @@ import type { Request, Response } from 'express';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import {
+  can,
   changeMember,
   id,
   identity,
@@ -197,7 +198,9 @@ export class Foundation {
     FROM activity a JOIN members m ON m.retailer_id=a.retailer_id AND m.id=a.member_id ORDER BY a.id DESC LIMIT 60`,
               )
             : [];
-        const items = await catalogData(ctx, selected);
+        const items = (await catalogData(ctx, selected)).filter(
+          (i) => i.kind !== 'single' || can(member.role, 'catalog'),
+        );
         const stock = await stockData(ctx, selected);
         const receipts = await saleData(ctx, selected);
         const book = await priceBook(ctx, items);

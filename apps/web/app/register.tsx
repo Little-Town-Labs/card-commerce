@@ -35,8 +35,9 @@ export function Register() {
   }, [slot]);
   const keys = useRef(new Map<string, string>());
   const scan = useRef<HTMLInputElement>(null);
-  const items = data.items.filter((i) => matches(i, search));
-  const byId = new Map(data.items.map((i) => [i.id, i]));
+  const sellable = data.items.filter((i) => i.kind !== 'single');
+  const items = sellable.filter((i) => matches(i, search));
+  const byId = new Map(sellable.map((i) => [i.id, i]));
   const shortages = demand(basket, byId).filter((x) => x.quantity > byId.get(x.skuId)!.available);
   const total = basket.reduce((s, l) => s + data.counterCents[l.skuId] * l.quantity, 0);
   useEffect(() => {
@@ -152,7 +153,7 @@ export function Register() {
               onKeyDown={(e) => {
                 if (e.key !== 'Enter') return;
                 e.preventDefault();
-                const found = findSku(data.items, e.currentTarget.value);
+                const found = findSku(sellable, e.currentTarget.value);
                 if (!found) {
                   setError('Scan an exact code or select a result.');
                   return;

@@ -9,7 +9,7 @@ function ShopEditor({ config }: { config: ShopConfig | null }) {
   const { data, mutate } = useStore();
   const [selected, choose] = useState(config?.skuIds ?? []),
     [query, search] = useState('');
-  const items = data.items.filter((i) => matches(i, query));
+  const items = data.items.filter((i) => i.kind !== 'single' && matches(i, query));
   const initials = data.retailer.name
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')

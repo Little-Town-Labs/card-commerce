@@ -1935,3 +1935,24 @@ td.skuCol {
     grid-template-rows: subgrid;
   }
 }
+.singleFacts {
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  background: var(--soft);
+  border-radius: 10px;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+.singleFacts .grid2 > label,
+.singleFacts .select,
+.singleFacts select {
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 540px) {
+  .singleFacts .grid2 {
+    grid-template-columns: 1fr;
+  }
+}

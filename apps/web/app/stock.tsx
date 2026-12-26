@@ -34,17 +34,21 @@ const titles: Record<StockAction, string> = {
 export function PhysicalPicker({
   itemId,
   onChange,
+  allowSingles = false,
   exclude = [],
   title = 'Product',
 }: {
   itemId: string;
   onChange: (id: string) => void;
+  allowSingles?: boolean;
   exclude?: string[];
   title?: string;
 }) {
   const { data } = useStore();
   const [search, setSearch] = useState('');
-  const physical = data.items.filter((x) => x.kind !== 'bundle' && !exclude.includes(x.id));
+  const physical = data.items.filter(
+    (x) => x.kind !== 'bundle' && (allowSingles || x.kind !== 'single') && !exclude.includes(x.id),
+  );
   const results = physical.filter((x) => matches(x, search));
   const chosen = physical.find((x) => x.id === itemId);
   function choose(id: string) {
@@ -149,7 +153,7 @@ export function StockEditor({ item, initial = 'receive' }: { item?: Sku; initial
             ))}
           </Select>
         </label>
-        <PhysicalPicker itemId={skuId} onChange={setSku} />
+        <PhysicalPicker allowSingles itemId={skuId} onChange={setSku} />
         {selected && (
           <div className="stockSummary">
             <span>

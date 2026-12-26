@@ -1,6 +1,6 @@
 import type { PoolConfig } from 'pg';
 
-export const previewRevision = '020.1';
+export const previewRevision = '026.1';
 export const installationId = /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/;
 export const projectId = /^prj_[A-Za-z0-9]{12,64}$/;
 export const deploymentHost = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.vercel\.app$/;

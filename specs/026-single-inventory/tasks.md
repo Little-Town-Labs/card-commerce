@@ -1,0 +1,5 @@
+- [x] T1 FR1–2 Confirm pilot boundary and local migration authorization. Define single input and migration tests.
+- [x] T2 FR1–3 Implement transactional identity, export and projection after T1.
+- [x] T3 FR4 Guard stock and sale paths after T2.
+- [x] T4 FR1–4 Connect picker, inventory and detail views after T2–3.
+- [x] T5 Run PostgreSQL, browser, migration and regression checks, then independent review.

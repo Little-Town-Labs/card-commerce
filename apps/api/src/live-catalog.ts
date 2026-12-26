@@ -41,7 +41,7 @@ export async function artwork({ tx }: Context, ids: string[]) {
     sql`
    SELECT l.sku_id AS sku,i.p,i."imageUrl" FROM card_links l
    JOIN card_reference.items i USING(g,p,finish)
-   WHERE l.sku_id IN (${sql.join(
+   WHERE (l.language IS NULL OR i.kind='printing') AND l.sku_id IN (${sql.join(
      ids.map((v) => sql`${v}::uuid`),
      sql`,`,
    )}) AND i."imageUrl" IS NOT NULL`,
@@ -166,9 +166,15 @@ export async function market(
 }
 
 export async function linked(ctx: Context, sku: string) {
-  await one(ctx.tx, sql`SELECT id FROM skus WHERE id=${sku}`);
+  const skuRow = await one<{ kind: string }>(ctx.tx, sql`SELECT kind FROM catalog WHERE id=${sku}`);
   const [key] = await rows<LiveKey>(ctx.tx, sql`SELECT g,p,finish FROM card_links WHERE sku_id=${sku}`);
-  return key ? { key, ...(await market(ctx, { q: '', offset: 0 }, key)) } : { key: null };
+  if (!key) return { key: null };
+  const page = await market(ctx, { q: '', offset: 0 }, key);
+  return {
+    key,
+    ...page,
+    items: page.items.filter((i) => i.kind === (skuRow.kind === 'single' ? 'printing' : 'sealed')),
+  };
 }
 export const linkChange = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('attach'), key: liveKey }),
@@ -181,6 +187,7 @@ export async function changeLink(
 ) {
   const { g, p, finish } = key;
   const item = await one<{ kind: string }>(ctx.tx, sql`SELECT kind FROM catalog WHERE id=${sku}`);
+  if (item.kind === 'single') fail(409, 'Single identity cannot be changed or removed.');
   if (action === 'attach') {
     await ctx.tx.execute(sql`SELECT pg_advisory_xact_lock_shared(937331802)`);
     const ref = await one<LiveItem>(

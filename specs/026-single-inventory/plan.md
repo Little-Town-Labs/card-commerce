@@ -1,0 +1,7 @@
+# Implementation design
+
+1. Extend Commerce physical stock identity with a dedicated single kind selected only through the live picker. Keep generic product and import validators closed. Read printing keys from the existing mirror, without changing the Aegis publisher.
+2. In a local migration extend tenant-scoped card_links with paired language and condition fields and a partial unique index on retailer, group, product, finish, language and condition. Keep legacy sealed links unchanged. Preserve stable display metadata for unavailable printings. Assess a forward migration before any hosted rollout. Do not roll back to code unaware of singles after creating them.
+3. Revalidate the exact printing inside the product transaction under the existing publication lock. Commit product, SKU, codes, link and audit together. Reject variant bypass, relabeling and unlinking. Expose duplicate guidance so staff receive into the existing SKU.
+4. Filter sales inventory at the shared server inventory read and guard direct offer and shop configuration writes. Scope private inventory to catalog and stock staff. Verify no public or offline sale path. Keep approved operator exports complete.
+5. Require staff confirmation of language and condition before saving. Show finish, source ID and physical attributes together. Support comparison before selection, durable search and the existing manual stock flow.

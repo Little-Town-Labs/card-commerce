@@ -1,0 +1,4 @@
+- [x] FR1 Confirm same-number alternate prints, different finishes, no number, missing or sealed reference rejection.
+- [x] FR2 Confirm explicit choices, concurrent duplicate rejection, transaction rollback, distinct condition and language, second retailer and denied cashier.
+- [x] FR3 Reopen and search, verify immutable identity, owner export and snapshot removal.
+- [x] FR4 Receive and verify stock, reject sale and publication. Run desktop, phone, sealed regression and preview installation tests.

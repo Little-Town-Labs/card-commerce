@@ -60,6 +60,31 @@ export const liveItem = legacyItem
   .extend({ imageUrl: z.string().nullable() })
   .refine((row) => row.imageUrl === null || row.imageUrl === catalogUrl(row.p));
 export type StaffImage = { p: number; imageUrl: string };
+export const cardLanguages = {
+  EN: 'English',
+  JA: 'Japanese',
+  FR: 'French',
+  'ZH-CN': 'Simplified Chinese',
+  'ZH-TW': 'Traditional Chinese',
+  KO: 'Korean',
+  TH: 'Thai',
+  ID: 'Indonesian',
+} as const;
+export const cardConditions = {
+  NM: 'Near Mint',
+  LP: 'Lightly Played',
+  MP: 'Moderately Played',
+  HP: 'Heavily Played',
+  DMG: 'Damaged',
+} as const;
+export const singleKey = liveKey.extend({
+  language: z.enum(Object.keys(cardLanguages) as (keyof typeof cardLanguages)[]),
+  condition: z.enum(Object.keys(cardConditions) as (keyof typeof cardConditions)[]),
+});
+export type SingleKey = z.infer<typeof singleKey>;
+export function singleVariant(key: SingleKey) {
+  return [key.finish, key.language, key.condition, 'ID ' + key.p].join(' · ');
+}
 export type LiveKey = z.infer<typeof liveKey>;
 export type LiveItem = z.infer<typeof liveItem>;
 export type MarketPage = {

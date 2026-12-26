@@ -146,8 +146,8 @@ existing Neon test installation. Skip initialization for an existing store.
 
 3. From the **original checkout** generate the installation SQL and inspect
    it before applying. Check the database, project ID and UUID. The original
-   migrations remain unchanged. The generator checks all 20 file digests and
-   applies 15 schema files, omitting the demo role statement and five
+   migrations remain unchanged. The generator checks all 21 file digests and
+   applies 16 schema files, omitting the demo role statement and five
    fixture files. The [preconditions](../scripts/preview/before.sql) and
    [lookup roles](../scripts/preview/after.sql) are part of the same
    transaction. The installer requires the four standard namespaces of
@@ -329,8 +329,8 @@ pilot replaces the synthetic picker above with this staff-only search.
 Catalog staff can link a supported sealed unit at creation or from product
 details. Selecting a product copies its name, set code, type and finish.
 Staff verify the configuration and set the SKU, barcode, price and palette.
-Removing a selection leaves editable fields intact. Singles and mixed products
-are research-only. Product details refresh the dated USD reference. Missing
+Removing a sealed selection leaves editable fields intact. Mixed products
+remain research-only. The Stage 3 exception for individual cards is described below. Product details refresh the dated USD reference. Missing
 products keep their identity and stale prices are hidden after 48 hours.
 Links never reprice, reserve or sell inventory. They are part of the owner export.
 
@@ -364,3 +364,30 @@ Catalog staff load TCGCSV imageUrl values directly from the TCGplayer CDN.
 The CDN sees the browser IP and requested product. Requests omit the referrer.
 Missing or rejected images leave the text and inventory workflow available.
 No images enter the storefront, checkout, SKU export or application storage.
+
+## Stage 3 private staff singles
+
+The live picker accepts an exact printing in Add
+product. Compare alternate artwork first, then choose **Use One Piece single**.
+Confirm the language and raw condition from the physical card. Both are
+required. Use the store's own SKU and USD price. The catalog reference does
+not account for condition or language.
+
+Each retailer has one SKU per group, product, finish, language and condition
+across locations. Search Inventory → Singles for the card number, ID or SKU.
+Receive additional copies there. An unnumbered card retains its source ID.
+Stock starts at zero. Receipt, count and transfer use the inventory ledger.
+Single identity stays fixed, including if the mirror drops the printing.
+The owner export includes the physical attributes. Sealed links remain editable.
+
+Migration 026 follows 024. It widens the product kind constraint, adds nullable
+physical attributes and enforces unique single identities on retailer-scoped
+links. Existing products require no conversion. The publisher is unchanged.
+For the authorized pilot upgrade apply 026 once as the installer while the
+old build still serves sealed products. At promotion, lock preview.installation
+to drain old transactions, verify the pilot binding and migration, then change
+only the installation revision from 020.1 to 026.1 in one transaction. This
+fences previous builds even on warm connections. Older
+readers lack the private inventory restrictions. If recovery is required after
+creating singles, pause access and use a compatible build that retains these
+restrictions and all ledger entries.

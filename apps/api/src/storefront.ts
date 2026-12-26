@@ -33,6 +33,16 @@ async function settings(ctx: Pick<Context, 'tx'>): Promise<ShopConfig | null> {
   );
 }
 async function publish(ctx: Context, config: ShopConfig) {
+  if (
+    (
+      await rows(
+        ctx.tx,
+        sql`SELECT 1 FROM catalog WHERE kind='single' AND id IN
+  (SELECT value::uuid FROM jsonb_array_elements_text(${JSON.stringify(config.skuIds)}::jsonb)) LIMIT 1`,
+      )
+    ).length
+  )
+    fail(400, 'Singles are private inventory only.');
   const prev = await settings(ctx);
   if (config.version !== (prev?.version ?? 0))
     fail(409, 'Storefront changed. Reopen settings to edit the current version.');

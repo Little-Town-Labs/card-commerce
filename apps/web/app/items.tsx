@@ -2,7 +2,7 @@
 import { StaffArt } from './staff-art';
 import { type StaffImage } from '@card/contracts';
 import { identity, LivePicker, PreviewArt } from './live-picker';
-import { retailKind, type LiveItem } from '@card/contracts';
+import { cardLanguages, cardConditions, retailKind, type LiveItem } from '@card/contracts';
 import { CardPicker } from './card-picker';
 import { useState } from 'react';
 import { Check } from 'lucide-react';
@@ -39,6 +39,7 @@ export function ProductLabel({
       <span className="grow">
         <b>{description(item)}</b>
         <small>
+          {item.single && <>{item.single.number ?? 'Unnumbered'} · </>}
           {compact ? item.code : item.collection} <span>·</span> {kindLabels[item.kind]}
         </small>
       </span>
@@ -53,6 +54,43 @@ export function productFields(form: FormData) {
     priceCents: parsePrice(field(form, 'price')),
     art: field(form, 'art'),
   };
+}
+function CopyDetails({ item }: { item: LiveItem }) {
+  return (
+    <div className="singleFacts">
+      <b>{item.name}</b>
+      <span>{item.number ?? 'Unnumbered'} · Private inventory</span>
+      <small>Check the physical card. The catalog price is a reference only.</small>
+      <div className="grid2">
+        <label>
+          Language
+          <Select required name="language" defaultValue="">
+            <option value="" disabled>
+              Choose language
+            </option>
+            {Object.entries(cardLanguages).map(([code, label]) => (
+              <option key={code} value={code}>
+                {label}
+              </option>
+            ))}
+          </Select>
+        </label>
+        <label>
+          Condition
+          <Select required name="condition" defaultValue="">
+            <option value="" disabled>
+              Choose condition
+            </option>
+            {Object.entries(cardConditions).map(([code, label]) => (
+              <option key={code} value={code}>
+                {code} · {label}
+              </option>
+            ))}
+          </Select>
+        </label>
+      </div>
+    </div>
+  );
 }
 export function SkuFields({
   item,
@@ -69,6 +107,8 @@ export function SkuFields({
   const [edition, setEdition] = useState('Standard');
   const [art, setArt] = useState<Art>(item?.art || arts[0]);
   const [kind, setKind] = useState<Kind>(virtual ? 'bundle' : item?.kind || 'pack');
+  const single = kind === 'single';
+  const linkedSingle = single && !item;
   return (
     <>
       {!item &&
@@ -79,19 +119,35 @@ export function SkuFields({
             <b>
               Link on save · {linked.code} · ID {linked.p} · {linked.finish}
             </b>
-            <small>SKU and selling price stay under your control.</small>
+            {single ? (
+              <CopyDetails item={linked} />
+            ) : (
+              <small>SKU and selling price stay under your control.</small>
+            )}
             <input type="hidden" name="reference" value={JSON.stringify(identity(linked))} />
-            <button type="button" className="button" onClick={() => link(undefined)}>
+            <button
+              type="button"
+              className="button"
+              onClick={() => {
+                link(undefined);
+                if (single) {
+                  setKind('pack');
+                  setName('');
+                  setCollection('');
+                  setEdition('Standard');
+                }
+              }}
+            >
               Remove selection
             </button>
           </div>
         ) : (
           <LivePicker
             select={(row) => {
-              const type = retailKind(row);
+              const type = row.kind === 'printing' ? 'single' : retailKind(row);
               if (!type) return;
               link(row);
-              setName(row.name);
+              setName(row.name.slice(0, 90));
               setCollection(row.code);
               setEdition(row.finish);
               setKind(type);
@@ -108,10 +164,11 @@ export function SkuFields({
           }}
         />
       )}
-      {!variant && (
+      {!variant && !linkedSingle && (
         <label>
           {virtual ? 'Bundle name' : 'Product name'}
           <input
+            readOnly={single}
             name="name"
             maxLength={90}
             value={name}
@@ -121,70 +178,75 @@ export function SkuFields({
           />
         </label>
       )}
-      <div className="grid2">
-        {!variant && (
-          <label>
-            Collection
-            <input
-              name="collection"
-              maxLength={90}
-              value={collection}
-              onChange={(e) => setCollection(e.target.value)}
-              required
-              placeholder={virtual ? 'Store bundles' : 'Arcana'}
-            />
-          </label>
-        )}
-        {!item && !virtual ? (
-          <label>
-            Product type
-            <Select
-              name="kind"
-              value={kind}
-              onChange={(e) => {
-                link(undefined);
-                setKind(e.target.value as Kind);
-              }}
-            >
-              {physicalKinds.map((k) => (
-                <option key={k} value={k}>
-                  {kindLabels[k]}
-                </option>
-              ))}
-            </Select>
-          </label>
-        ) : (
-          <label>
-            Variant
-            <input
-              name="variant"
-              maxLength={90}
-              defaultValue={variant ? '' : (item?.variant ?? 'Standard')}
-              required
-              placeholder="First edition"
-            />
-          </label>
-        )}
-        {variant && (
-          <label>
-            Price (USD)
-            <input
-              name="price"
-              required
-              inputMode="decimal"
-              pattern="[0-9]{1,6}([.][0-9]{1,2})?"
-              placeholder="0.00"
-              defaultValue={item ? (item.priceCents / 100).toFixed(2) : undefined}
-            />
-          </label>
-        )}
-      </div>
-      {!variant && (
+      {!linkedSingle && (
         <div className="grid2">
-          {!item && !virtual && (
+          {!variant && (
+            <label>
+              Collection
+              <input
+                readOnly={single}
+                name="collection"
+                maxLength={90}
+                value={collection}
+                onChange={(e) => setCollection(e.target.value)}
+                required
+                placeholder={virtual ? 'Store bundles' : 'Arcana'}
+              />
+            </label>
+          )}
+          {!item && !virtual ? (
+            <label>
+              Product type
+              <Select
+                name="kind"
+                value={kind}
+                onChange={(e) => {
+                  link(undefined);
+                  setKind(e.target.value as Kind);
+                }}
+              >
+                {physicalKinds.map((k) => (
+                  <option key={k} value={k}>
+                    {kindLabels[k]}
+                  </option>
+                ))}
+              </Select>
+            </label>
+          ) : (
             <label>
               Variant
               <input
+                readOnly={single}
+                name="variant"
+                maxLength={90}
+                defaultValue={variant ? '' : (item?.variant ?? 'Standard')}
+                required
+                placeholder="First edition"
+              />
+            </label>
+          )}
+          {variant && (
+            <label>
+              Price (USD)
+              <input
+                name="price"
+                required
+                inputMode="decimal"
+                pattern="[0-9]{1,6}([.][0-9]{1,2})?"
+                placeholder="0.00"
+                defaultValue={item ? (item.priceCents / 100).toFixed(2) : undefined}
+              />
+            </label>
+          )}
+        </div>
+      )}
+      {!variant && (
+        <div className={linkedSingle ? 'stack' : 'grid2'}>
+          {!item && !virtual && !linkedSingle && (
+            <label>
+              Variant
+              <input
+                readOnly={single}
                 name="variant"
                 maxLength={90}
                 value={edition}

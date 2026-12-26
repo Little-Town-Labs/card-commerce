@@ -96,7 +96,11 @@ transactions and explicit owner authorization before switching all three togethe
 
 Pilot one US retailer selling sealed merchandise, accessories and virtual bundles in
 USD. Support store fulfillment and local pickup. Test isolation with a second synthetic
-retailer. Collectible singles and specialist channels follow the pilot. Production data,
+retailer. Owner-approved Stage 3 permits private One Piece singles inventory so staff
+can distinguish a printing and finish by confirmed language and raw condition.
+One identity per retailer uses the existing stock ledger. Migration 026 extends
+products and links. Verify isolation, duplicate rejection and sales exclusions.
+Singles sales, customer publication and specialist channels follow the pilot. Production data,
 live credentials, deployment and external communications require separate authority.
 
 ## Engineering gates
@@ -114,4 +118,4 @@ Incompatible changes increment the major version, new obligations the minor vers
 and clarifications the patch version. Record the date and review plans for compliance
 before implementation and at integration.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-24 | **Last Amended**: 2026-12-24
+**Version**: 1.1.0 | **Ratified**: 2026-12-24 | **Last Amended**: 2026-12-25

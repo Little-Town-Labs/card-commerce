@@ -168,7 +168,7 @@ export async function browserChecks(h, db, env) {
       const search = page.getByLabel('Search Card Data');
       await search.fill('OP18-031');
       await expect(dialog(page)).toContainText('Alternate Art');
-      await expect(dialog(page)).toContainText('Price unavailable');
+      await expect(dialog(page)).toContainText(/Price unavailable|Stale · price unavailable/);
       await expect(button(page, 'Use booster pack')).toHaveCount(0);
       await search.fill('pack');
       await expect(dialog(page)).toContainText(/-2\.00% over 7d|Stale · price unavailable/);

@@ -129,4 +129,37 @@ test('link an exact sealed reference, reopen and unlink without changing price',
   await expect(button(page, 'Choose Booster box')).toBeVisible();
   await expect(dialog(page).locator('img.staffArt')).toHaveCount(0);
   await expect(dialog(page)).toContainText('$26.55');
+
+  await button(page, 'Close').click();
+  await search.fill('');
+  await button(page, 'Add product').click();
+  await page.getByLabel('Price (USD)').fill('7.59');
+  await page.getByLabel('SKU', { exact: true }).fill('SINGLE-1');
+  await button(page, 'Search live One Piece catalog').click();
+  await query.fill('Horizon Foil');
+  await button(page, 'Use One Piece single').click();
+  const language = page.getByRole('combobox', { name: 'Language', exact: true });
+  const condition = page.getByRole('combobox', { name: 'Condition', exact: true });
+  await expect(language).toHaveValue('');
+  await expect(condition).toHaveValue('');
+  await save(page, 'Add product');
+  await expect(language).toBeVisible();
+  await language.selectOption('JA');
+  await condition.selectOption('LP');
+  await save(page, 'Add product');
+  await expect(dialog(page)).toHaveCount(0);
+  await search.fill('OP12-009 Japanese Lightly');
+  await expect(
+    page
+      .getByText('Horizon · Foil · JA · LP · ID 18', { exact: true })
+      .filter({ visible: true })
+      .first(),
+  ).toBeVisible();
+  await search.fill('SINGLE-1');
+  await search.press('Enter');
+  await expect(dialog(page)).toContainText('Japanese · Lightly Played');
+  await expect(dialog(page)).toContainText('$7.59');
+  await expect(button(page, 'Remove catalog link')).toHaveCount(0);
+  await expect(button(page, 'Add variant')).toHaveCount(0);
+  await expect(dialog(page).getByRole('button', { name: 'Receive stock', exact: true })).toBeVisible();
 });

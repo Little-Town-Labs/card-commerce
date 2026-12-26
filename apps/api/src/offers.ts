@@ -23,7 +23,7 @@ export class Offers {
         ctx.tx,
         sql`SELECT kind,code FROM catalog WHERE id=${childId}`,
       );
-      if (!['case', 'box'].includes(parent.kind) || child.kind === 'bundle')
+      if (!['case', 'box'].includes(parent.kind) || ['bundle', 'single'].includes(child.kind))
         fail(400, 'Open only a sealed case or box into physical units.');
       const cycle = await rows(
         ctx.tx,
@@ -70,7 +70,7 @@ export class Offers {
         )})`,
       );
       if (parts.length !== ids.length) fail(404, 'Component not found.');
-      if (parts.some((p) => p.kind === 'bundle'))
+      if (parts.some((p) => ['bundle', 'single'].includes(p.kind)))
         fail(400, 'Bundles can only contain physical products.');
       const created = await createProduct(ctx, { ...details, kind: 'bundle' });
       for (const part of components)

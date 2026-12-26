@@ -45,6 +45,23 @@ export function ProductEditor({ item, variant = false }: { item?: Sku; variant?:
         label={editing ? 'Save changes' : title}
         submit={async (form) => {
           const sku = productFields(form);
+          if (form.has('language')) {
+            return mutate(
+              '/products/single',
+              {
+                code: sku.code,
+                barcode: sku.barcode,
+                art: sku.art,
+                priceCents: sku.priceCents,
+                reference: {
+                  ...JSON.parse(field(form, 'reference')),
+                  language: field(form, 'language'),
+                  condition: field(form, 'condition'),
+                },
+              },
+              { message: 'Single added to private inventory' },
+            );
+          }
           if (variant && item)
             return mutate('/products/' + item.productId + '/variants', sku, {
               message: 'Variant added',
@@ -127,7 +144,7 @@ export function ItemDetail({ id }: { id: string }) {
             </>
           )}
         </div>
-        {can(role, 'catalog') && ['pack', 'box', 'case'].includes(item.kind) && (
+        {can(role, 'catalog') && ['pack', 'box', 'case', 'single'].includes(item.kind) && (
           <SkuReference item={item} key={item.id} />
         )}
         <OfferDetails item={item} />
@@ -169,7 +186,7 @@ export function ItemDetail({ id }: { id: string }) {
               <Pencil />
               Edit product
             </button>
-            {item.kind !== 'bundle' && (
+            {item.kind !== 'bundle' && item.kind !== 'single' && (
               <button className="button" onClick={() => modal(<ProductEditor item={item} variant />)}>
                 <Copy />
                 Add variant
@@ -270,7 +287,7 @@ function Metrics({ filter, setFilter }: { filter: StatusFilter; setFilter: (s: S
   );
 }
 
-const categories = ['All products', 'Sealed', 'Accessories', 'Bundles'] as const;
+const categories = ['All products', 'Singles', 'Sealed', 'Accessories', 'Bundles'] as const;
 export function CatalogView({ bundles = false }: { bundles?: boolean }) {
   const { data, modal, navigate } = useStore();
   const [term, setTerm] = useState(''),
@@ -298,13 +315,15 @@ export function CatalogView({ bundles = false }: { bundles?: boolean }) {
       matches(i, term) &&
       byStatus(i, status) &&
       (kind === 'All products' ||
-        (kind === 'Bundles'
-          ? i.kind === 'bundle'
-          : kind === 'Physical'
-            ? i.kind !== 'bundle'
-            : kind === 'Accessories'
-              ? ['sleeves', 'accessory'].includes(i.kind)
-              : ['box', 'pack', 'case', 'deck'].includes(i.kind))),
+        (kind === 'Singles'
+          ? i.kind === 'single'
+          : kind === 'Bundles'
+            ? i.kind === 'bundle'
+            : kind === 'Physical'
+              ? i.kind !== 'bundle'
+              : kind === 'Accessories'
+                ? ['sleeves', 'accessory'].includes(i.kind)
+                : ['box', 'pack', 'case', 'deck'].includes(i.kind))),
   );
   if (sort === 'Product name') rows.sort((a, b) => a.name.localeCompare(b.name));
   if (sort === 'Price: high first') rows.sort((a, b) => b.priceCents - a.priceCents);
@@ -314,7 +333,7 @@ export function CatalogView({ bundles = false }: { bundles?: boolean }) {
   const artwork = useInventoryArt(
     rows
       .slice(start, start + pageSize)
-      .filter((i) => ['pack', 'box', 'case'].includes(i.kind))
+      .filter((i) => ['pack', 'box', 'case', 'single'].includes(i.kind))
       .map((i) => i.id),
   );
   function changeStatus(value: StatusFilter) {
@@ -343,7 +362,7 @@ export function CatalogView({ bundles = false }: { bundles?: boolean }) {
         {can(data.member.role, 'catalog') && kind === 'Bundles' && (
           <button
             className="button primary"
-            disabled={!data.items.some((x) => x.kind !== 'bundle')}
+            disabled={!data.items.some((x) => x.kind !== 'bundle' && x.kind !== 'single')}
             onClick={() => modal(<BundleEditor />)}
           >
             <Plus />

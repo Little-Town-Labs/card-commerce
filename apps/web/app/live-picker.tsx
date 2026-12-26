@@ -3,6 +3,8 @@ import { StaffArt } from './staff-art';
 import { useEffect, useState } from 'react';
 import {
   kindLabels,
+  cardLanguages,
+  cardConditions,
   retailKind,
   type LiveItem,
   type LiveKey,
@@ -185,7 +187,10 @@ export function LivePicker({ select, kind }: { select: (row: LiveItem) => void; 
             <>
               <AsOf page={page} />
               <small>
-                {page.total.toLocaleString('en-US')} finishes · Only matching sealed items can be linked.
+                {page.total.toLocaleString('en-US')} finishes ·{' '}
+                {kind
+                  ? 'Only matching sealed items can be linked.'
+                  : 'Singles are for private inventory only.'}
               </small>
               {first && (
                 <div className="comparisonPin">
@@ -206,7 +211,7 @@ export function LivePicker({ select, kind }: { select: (row: LiveItem) => void; 
               <div className="referenceResults" key={offset}>
                 {!page.items.length && <p role="status">No matching products.</p>}
                 {page.items.map((item) => {
-                  const type = retailKind(item);
+                  const type = !kind && item.kind === 'printing' ? 'single' : retailKind(item);
                   const pinned =
                     first && JSON.stringify(identity(first)) === JSON.stringify(identity(item));
                   return (
@@ -320,8 +325,24 @@ export function SkuReference({ item }: { item: Sku }) {
   return (
     <section className="cardLookup">
       <b>One Piece reference</b>
+      {item.single && (
+        <div className="singleFacts">
+          <b>
+            {item.single.number ?? 'Unnumbered'} · {item.single.finish}
+          </b>
+          <span>
+            {cardLanguages[item.single.language]} · {cardConditions[item.single.condition]}
+          </span>
+          <small>
+            Group {item.single.g} · Product {item.single.p} · Inventory only
+          </small>
+          <small>Reference prices do not adjust for language or condition.</small>
+        </div>
+      )}
       {error && <p role="alert">{error}</p>}
-      {status && !status.key && !choice && <LivePicker select={choose} kind={item.kind} />}
+      {item.kind !== 'single' && status && !status.key && !choice && (
+        <LivePicker select={choose} kind={item.kind} />
+      )}
       {status && !status.key && choice && (
         <>
           <Quote item={choice} size={120} />
@@ -343,23 +364,25 @@ export function SkuReference({ item }: { item: Sku }) {
               Unavailable · {status.key.g}/{status.key.p} · {status.key.finish}
             </span>
           )}
-          <button
-            type="button"
-            className="button"
-            disabled={busy}
-            onClick={() => {
-              if (
-                window.confirm(
-                  'Remove the catalog link for ' +
-                    item.code +
-                    '? Stock and selling price stay unchanged.',
+          {item.kind !== 'single' && (
+            <button
+              type="button"
+              className="button"
+              disabled={busy}
+              onClick={() => {
+                if (
+                  window.confirm(
+                    'Remove the catalog link for ' +
+                      item.code +
+                      '? Stock and selling price stay unchanged.',
+                  )
                 )
-              )
-                void update('detach', status.key);
-            }}
-          >
-            Remove catalog link
-          </button>
+                  void update('detach', status.key);
+              }}
+            >
+              Remove catalog link
+            </button>
+          )}
         </>
       )}
       {(status?.key || error) && (

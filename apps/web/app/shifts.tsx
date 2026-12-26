@@ -10,7 +10,9 @@ function OpenRegister({ scope }: { scope: string }) {
   const [reader, enable] = useState(false),
     [search, filter] = useState('');
   const [units, set] = useState<Record<string, string>>({});
-  const eligible = data.items.filter((i) => i.kind !== 'bundle' && i.available > 0);
+  const eligible = data.items.filter(
+    (i) => i.kind !== 'bundle' && i.kind !== 'single' && i.available > 0,
+  );
   return (
     <Dialog
       title="Open register"
